@@ -1,0 +1,34 @@
+MUNSHIJI - SOURCE, 13 DECEMBER 2026
+
+The version number inside the program (build.go, AppVersion) is 1.94, which is the
+build released on 13 December 2026. This same copy also carries two invoice formats
+built after that release and not released yet: the full Spice House page, and a
+pre-printed-letterhead page that leaves the top of the sheet blank for your own
+stationery. If you build this folder you get a program that reports 1.94 and has
+both invoice formats in it.
+
+This folder is the complete program as it was written. Nothing is compiled, nothing is packed into one file, and there is no binary anywhere in it.
+
+WHAT IS IN IT
+
+- The Go files (*.go) and go.mod are the PC program. Go is the language: plain Go with only the standard library, no third-party packages.
+- ui.html is the whole screen you see, in one file: plain HTML, CSS and JavaScript. No framework, no build step, no minifier.
+- The phone folder is the small web page your phone opens: also plain HTML, CSS and JavaScript.
+- README-ENGLISH.txt and README-HINDI.txt are the two pages for the person running it.
+
+TO RUN IT FROM THIS FOLDER
+
+1. Install Go from https://go.dev/dl/ (the Windows installer, 64-bit). This is the only thing to install.
+2. Open a command window in this folder.
+3. Type: go build -o Munshi.exe .
+4. Double-click Munshi.exe. Tally should be open with your company first.
+
+That is all. The program reads Tally on 127.0.0.1:9000 and writes nothing into Tally unless voucher writing is switched on in Settings.
+
+TO RUN IT ON A PHONE
+
+The phone page is in the phone folder. The PC program serves it; open the address it shows in Settings on the phone, on the same Wi-Fi.
+
+IF YOU ONLY WANT TO USE IT, NOT BUILD IT
+
+Ask for the ready-to-run folder instead: same program, already built, extract and double-click Munshi.exe, no Go needed.

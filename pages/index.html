@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ea">
+<title>Munshiji - Tally Mobile Dashboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  /* PC wala hi halka theme: cream page, plain white cards, hairline border.
+     Rang sirf wahan jahan matlab hai: hara paisa andar, orange paisa bahar,
+     lemon highlight, baaki neutral. */
+  --bg1:#faf8f0; --bg2:#f5f3ea; --bg3:#efece0;
+  --card:rgba(255,255,255,.88); --card-brd:rgba(38,58,42,.13);
+  --tile1:#17914f; --tile2:#17914f; --tile3:#e07a1f; --tile4:#8a6a00;
+  --txt:#1d2a20; --muted:#5d6b60; --good:#17914f; --bad:#d9611b;
+  --accent:#17914f; --accent-soft:#e6f5ec; --radius:16px;
+  --lemon:#f4cf3a; --lemon-soft:#fff7d1; --lemon-ink:#6f5200;
+  --orange:#e07a1f; --orange-soft:#fdeee0; --orange-ink:#9c4a0d;
+  --green-soft:#e6f5ec; --green-ink:#12653c;
+  --hair:rgba(38,58,42,.10); --fill:rgba(38,58,42,.05);
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  background:linear-gradient(170deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed;
+  color:var(--txt); min-height:100vh; padding-bottom:40px;
+}
+header{
+  position:sticky; top:0; z-index:20;
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  background:rgba(255,255,255,.82);
+  border-bottom:1px solid var(--hair);
+  padding:12px 16px; display:flex; align-items:center; gap:10px;
+}
+header .back{
+  display:none; border:1px solid var(--card-brd); background:var(--card);
+  color:var(--txt); border-radius:12px; padding:6px 12px; font-size:1rem; cursor:pointer;
+}
+header .back.show{display:block}
+header .ttl{font-size:1.02rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+header .hd{flex:1; min-width:0}
+header .tag{font-size:.72rem; color:var(--muted); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+header .mark{
+  width:32px; height:32px; border-radius:10px; flex-shrink:0;
+  background:linear-gradient(145deg,#2fb267,#17914f); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem;
+  box-shadow:0 4px 10px rgba(23,145,79,.22);
+}
+header .theme-btn{
+  border:1px solid var(--card-brd); background:var(--card); color:var(--txt);
+  border-radius:12px; padding:6px 10px; font-size:.95rem; cursor:pointer;
+}
+.sub{
+  padding:4px 16px 0; font-size:.78rem; color:var(--muted);
+}
+.sample-badge{
+  display:inline-block; margin:10px 16px 0; padding:5px 12px; border-radius:999px;
+  background:var(--lemon-soft); border:1px solid rgba(232,180,0,.45);
+  color:var(--lemon-ink); font-size:.78rem; font-weight:600;
+}
+main{padding:14px 16px; max-width:720px; margin:0 auto}
+.glass{
+  background:var(--card);
+  border:1px solid var(--card-brd); border-radius:var(--radius);
+  box-shadow:0 1px 2px rgba(44,66,46,.05), 0 10px 26px rgba(44,66,46,.07);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.tile{
+  padding:13px 14px 13px 15px; cursor:pointer; position:relative; overflow:hidden;
+  transition:transform .12s ease;
+}
+.tile:active{transform:scale(.97)}
+.tile .lbl{font-size:.78rem; color:var(--muted); margin-bottom:6px}
+.tile .val{font-size:1.35rem; font-weight:800; letter-spacing:.2px}
+.tile .sub-val{font-size:.72rem; color:var(--muted); margin-top:5px}
+.tile.t1{border-left:3px solid var(--good)} .tile.t2{border-left:3px solid var(--good)}
+.tile.t3{border-left:3px solid var(--orange)} .tile.t4{border-left:3px solid #e8b400}
+.tile.t1 .val, .tile.t2 .val{color:var(--green-ink)}
+.tile.t3 .val{color:var(--orange-ink)}
+.tile.t4 .val{color:var(--lemon-ink)}
+.section-h{font-size:.85rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin:20px 4px 8px}
+.mod-list{display:flex; flex-direction:column; gap:10px}
+.mod{
+  display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+  transition:transform .12s ease;
+}
+.mod:active{transform:scale(.98)}
+.mod .ic{
+  width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:1.15rem; background:var(--fill); border:1px solid var(--hair); flex-shrink:0;
+}
+.mod .nm{flex:1; font-weight:650; font-size:.98rem}
+.mod .hint{font-size:.74rem; color:var(--muted); margin-top:2px; font-weight:400}
+.mod .amt{font-weight:700; font-size:.92rem; color:var(--muted); text-align:right}
+.mod .chev{color:var(--muted); font-size:1.05rem}
+table{width:100%; border-collapse:collapse; font-size:.88rem}
+.tbl-card{padding:10px 6px; overflow-x:auto}
+th{color:var(--muted); font-weight:700; font-size:.74rem; text-transform:uppercase; letter-spacing:.5px;
+  padding:9px 10px; text-align:left; border-bottom:1px solid var(--card-brd)}
+td{padding:10px; border-bottom:1px solid var(--hair)}
+tr:last-child td{border-bottom:none}
+tr.tap{cursor:pointer}
+tr.tap:active td{background:var(--lemon-soft)}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+.tot-row td{font-weight:800; color:var(--txt); border-top:1px solid var(--card-brd)}
+.dayrow td{background:var(--green-soft); font-weight:700; color:var(--green-ink)}
+.good{color:var(--good)} .bad{color:var(--bad)}
+.pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:.72rem; font-weight:700}
+.pill.dr{background:var(--green-soft); color:var(--green-ink)}
+.pill.cr{background:var(--orange-soft); color:var(--orange-ink)}
+.agebar{display:flex; height:10px; border-radius:999px; overflow:hidden; margin:4px 0 14px; border:1px solid var(--card-brd)}
+.agebar div{height:100%}
+.kv{display:flex; justify-content:space-between; padding:11px 16px; font-size:.92rem; border-bottom:1px solid var(--hair)}
+.kv:last-child{border-bottom:none}
+.kv .v{font-weight:700; font-variant-numeric:tabular-nums}
+.bar-wrap{padding:12px 16px}
+.bar-row{display:flex; align-items:center; gap:10px; margin:9px 0; font-size:.82rem}
+.bar-row .bm{width:74px; color:var(--muted); flex-shrink:0}
+.bar-row .bb{flex:1; height:16px; border-radius:8px; background:var(--fill); overflow:hidden; border:1px solid var(--hair)}
+.bar-row .bf{height:100%; border-radius:8px; background:var(--good)}
+.bar-row .bv{width:74px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; flex-shrink:0}
+.actions{display:flex; gap:10px; margin:14px 0 2px}
+.btn{
+  flex:1; text-align:center; padding:12px; border-radius:14px; font-weight:700; font-size:.88rem;
+  background:var(--card); border:1px solid var(--card-brd); color:var(--txt); cursor:pointer;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent); border:1px solid var(--accent); color:#fff; box-shadow:0 6px 16px rgba(23,145,79,.22)}
+.empty{padding:30px 16px; text-align:center; color:var(--muted); font-size:.9rem}
+.note{font-size:.78rem; color:var(--muted); padding:8px 4px 0; line-height:1.5}
+.blank{padding:20px 16px; color:var(--muted); font-size:.86rem; line-height:1.6}
+.vch-type{font-size:.7rem; font-weight:700; padding:3px 8px; border-radius:8px; background:var(--fill); border:1px solid var(--hair); color:var(--muted)}
+.input{width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--card-brd);
+  background:rgba(255,255,255,.92); color:var(--txt); font-size:.95rem; margin:5px 0 10px; box-sizing:border-box}
+.input::placeholder{color:var(--muted)}
+.input:focus{outline:2px solid rgba(244,207,58,.6); border-color:var(--lemon)}
+label.f{font-size:.78rem; color:var(--muted); display:block; margin-top:6px}
+select.input option{color:#1d2a20}
+.ent-row{display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid var(--hair)}
+.ent-row:last-child{border-bottom:none}
+.ent-row .inf{flex:1; min-width:0}
+.ent-row .inf .p{font-weight:650; font-size:.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ent-row .inf .n{font-size:.74rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ent-row .a{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.ent-row .del{border:1px solid var(--card-brd); background:transparent; color:var(--bad); border-radius:10px; padding:4px 10px; cursor:pointer; font-size:.9rem}
+.ent-done{opacity:.5}
+.status-pill{font-size:.66rem; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--lemon-soft); color:var(--lemon-ink)}
+.status-pill.sent{background:var(--green-soft); color:var(--green-ink)}
+footer{padding:24px 16px; text-align:center; color:var(--muted); font-size:.75rem; line-height:1.6}
+
+/* ---------- phone shell: bottom tabs, one-thumb reach, big figures ---------- */
+#tabbar{
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--hair);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 18px rgba(38,58,42,.06);
+}
+#tabbar button svg{width:21px;height:21px;display:block;opacity:.85}
+#tabbar button{
+  background:none; border:0; font-family:inherit; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:7px 2px; border-radius:12px; color:var(--muted);
+  font-size:.7rem; font-weight:700; letter-spacing:.2px;
+}
+#tabbar button .ti{font-size:1.18rem; line-height:1; opacity:.85}
+#tabbar button.on{color:var(--accent); background:var(--accent-soft)}
+#tabbar button.on .ti{opacity:1}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.tile .val{font-size:1.62rem}
+.mod .amt{font-size:1rem; color:var(--txt)}
+/* vouchers as short rows, not a wide table */
+.vrow{display:flex; align-items:center; gap:10px; padding:13px 14px; border-top:1px solid var(--hair); cursor:pointer}
+.vrow:first-child{border-top:0}
+.vrow:active{background:var(--fill)}
+.vrow .vl{flex:1; min-width:0}
+.vrow .vno{font-weight:750; font-size:.96rem}
+.vrow .vp{font-size:.79rem; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.vrow .va{font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; font-size:.98rem}
+/* the bill, as its own full screen */
+.billhero{padding:20px 18px 18px; text-align:center}
+.billhero .ty{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700}
+.billhero .amt{font-size:2.15rem; font-weight:800; letter-spacing:.3px; margin-top:8px; font-variant-numeric:tabular-nums}
+.billhero .no{font-size:.85rem; color:var(--muted); margin-top:6px}
+.kv{display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:11px 14px; border-top:1px solid var(--hair); font-size:.92rem}
+.kv span{color:var(--muted)}
+.kv b{font-weight:700; text-align:right}
+.billnote{font-size:.8rem; color:var(--muted); line-height:1.55; padding:12px 14px 0}
+
+/* dashboard: figures first, one thumb */
+.hero{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 10px}
+.hero .hcard:only-child{grid-column:1 / -1}
+.hcard{background:#fff; border:1px solid var(--hair); border-radius:16px; padding:14px 14px 13px; box-shadow:0 6px 16px rgba(38,58,42,.05)}
+.hcard .lbl{font-size:.72rem; color:var(--muted); font-weight:700; letter-spacing:.3px}
+.hcard .amt{font-size:1.5rem; font-weight:800; margin-top:7px; font-variant-numeric:tabular-nums; letter-spacing:-.2px}
+.hcard .sub{font-size:.72rem; color:var(--muted); margin-top:4px}
+.hstrip{display:flex; gap:14px; padding:11px 14px; margin-bottom:12px; background:#fff; border:1px solid var(--hair); border-radius:14px; font-size:.82rem; color:var(--muted)}
+.hstrip b{color:var(--txt); font-weight:750; font-variant-numeric:tabular-nums}
+.recent{margin-top:2px}
+.recent .rhead{display:flex; justify-content:space-between; align-items:baseline; margin:0 2px 8px}
+.recent .rhead .t{font-size:.95rem; font-weight:800}
+.recent .rhead .a{font-size:.8rem; color:var(--accent); font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" aria-label="Back">&#8592;</button>
+  <div class="mark">M</div>
+  <div class="hd">
+    <div class="ttl" id="title">Munshiji</div>
+    <div class="tag" id="hdrTag">Read-only · data from your PC</div>
+  </div>
+</header>
+<div class="sub" id="subline"></div>
+<div id="badgeWrap"></div>
+<main id="view"></main>
+<nav id="tabbar" aria-label="Screens">
+  <button data-t="dash"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Dashboard</button>
+  <button data-t="sales"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M21 12V7h-5"/></svg>Sales</button>
+  <button data-t="purch"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Purchases</button>
+  <button data-t="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
+</nav>
+<footer id="foot"></footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+var DEMO = /[?&]demo=1/.test(location.search);   // sirf testing ke liye
+var SAMPLE = DEMO ? (window.HISAB_DATA || null) : null;   // demo data (data.js)
+var REAL = null;                          // imported Tally data, sirf is phone me
+var D = SAMPLE;
+try{
+  var saved = localStorage.getItem("hisab_real_data");
+  if(saved){ REAL = JSON.parse(saved); if(REAL && (REAL.dash || REAL.tiles)){ D = REAL; } }
+}catch(e){}
+/* Naya phone: koi demo figure pehli screen par nahi. Jab tak PC se data nahi
+   aaya, app sirf "not connected yet" dikhata hai. */
+if(!REAL && !DEMO) D = null;
+
+/* ---------- PC se seedha data, wahi WiFi ---------- */
+var PC = null;              // {host, port, code}
+var PC_STATE = "nopc";      // nopc | ok | offline
+var LAST_FETCH = 0;
+try{ PC = JSON.parse(localStorage.getItem("hisab_pc") || "null"); }catch(e){ PC = null; }
+try{ LAST_FETCH = parseInt(localStorage.getItem("hisab_pc_last") || "0", 10) || 0; }catch(e){}
+if(PC && PC.host) PC_STATE = "offline";
+
+/* Jab yeh app PC hi se khulta hai (http par), to PC ka pata khud maloom hai:
+   sirf 4 ank ka code chahiye. File/zips wale route par pura pata chahiye. */
+/* Do tarah ka page hai. Ek jo PC khud bhejta hai (ghar ke WiFi par), doosra
+   jo kisi website se khulta hai. Website wale page se PC ko chhoona nahi ho
+   sakta (http par Google aur service worker dono mana karte hain), isliye
+   wahan entry Drive ke raaste jaati hai. */
+var HOSTED = /(^|\.)github\.io$/.test(location.hostname) || /(^|\.)pages\.dev$/.test(location.hostname)
+  || /(^|\.)netlify\.app$/.test(location.hostname) || /[?&]hosted=1\b/.test(location.search);
+/* Hosted par data PC se seedha nahi aata: wahan PC ki pichhli copy khulti hai. */
+try{ if(HOSTED){ var _ht = document.getElementById("hdrTag"); if(_ht) _ht.textContent = "Read-only \u00b7 last copy from your PC"; } }catch(e){}
+var SERVED = !HOSTED && (location.protocol === "http:" || location.protocol === "https:");
+var SERVED_HOST = SERVED ? location.hostname : "";
+var SERVED_PORT = SERVED ? (parseInt(location.port, 10) || (location.protocol === "https:" ? 443 : 80)) : 0;
+
+function savePC(cfg){ PC = cfg; try{ localStorage.setItem("hisab_pc", JSON.stringify(cfg)); }catch(e){} }
+function forgetPC(){
+  PC = null; PC_STATE = "nopc";
+  try{ localStorage.removeItem("hisab_pc"); }catch(e){}
+}
+function pcPorts(){ var a=[]; for(var p=8090;p<8100;p++) a.push(p); return a; }
+function fetchJSON(url, ms){
+  return new Promise(function(res, rej){
+    var xhr = new XMLHttpRequest(), done = false;
+    xhr.open("GET", url, true);
+    xhr.timeout = ms || 4000;
+    xhr.onload = function(){ if(done) return; done = true;
+      if(xhr.status >= 200 && xhr.status < 300){
+        try{ res(JSON.parse(xhr.responseText)); }catch(e){ rej(new Error("bad answer")); }
+      } else { rej(new Error("status " + xhr.status)); } };
+    xhr.onerror = function(){ if(done) return; done = true; rej(new Error("no answer")); };
+    xhr.ontimeout = function(){ if(done) return; done = true; rej(new Error("no answer")); };
+    xhr.send();
+  });
+}
+function findPC(host, port){
+  var ports = port ? [port] : pcPorts();
+  var i = 0;
+  function next(){
+    if(i >= ports.length) return Promise.reject(new Error("no answer"));
+    var p = ports[i++];
+    return fetchJSON("http://" + host + ":" + p + "/api/phone/ping", 1500)
+      .then(function(j){ if(j && j.app === "hisab") return {host: host, port: p}; return next(); })
+      .catch(function(){ return next(); });
+  }
+  return next();
+}
+function pullFromPC(redraw){
+  if(SERVED && !(PC && PC.code)){ if(redraw !== false){ stack.length = 0; draw(); } return Promise.resolve(false); }
+  if(!PC) return Promise.resolve(false);
+  var url = SERVED
+    ? "/api/phone/data?code=" + encodeURIComponent(PC.code)
+    : "http://" + PC.host + ":" + PC.port + "/api/phone/data?code=" + encodeURIComponent(PC.code);
+  return fetchJSON(url, 6000).then(function(obj){
+    if(!obj || obj.error) throw new Error((obj && obj.error) || "no data");
+    if(!(obj.dash || obj.tiles)) throw new Error("not a Munshiji file");
+    obj.is_sample = false;
+    REAL = obj; D = obj; PC_STATE = "ok";
+    LAST_FETCH = Date.now();
+    setTimeout(syncAfterPull, 250);
+    try{
+      localStorage.setItem("hisab_real_data", JSON.stringify(obj));
+      localStorage.setItem("hisab_pc_last", String(LAST_FETCH));
+    }catch(e){}
+    if(redraw !== false){ stack.length = 0; draw(); }
+    return true;
+  }).catch(function(){
+    PC_STATE = "offline";
+    if(redraw !== false){ draw(); }
+    return false;
+  });
+}
+/* ---------- cloud snapshot (encrypted file on his own Pages site) ---------- */
+/* Ek hi jagah se badalta hai: agar kabhi private repo chuna jaaye to sirf
+   CLOUD.token set karna hoga (phone ek read token bhejega), baaki kuch nahi. */
+var CLOUD = { url: "data.enc", token: null };
+var CLOUD_ROUTE = false;   // yeh page cloud se khula hai (PC se nahi)
+var CLOUD_STATE = "idle";   // idle | loading | ok | needpw | badpw | offline | nofile
+var CLOUD_AT = 0;           // last time the cloud copy was opened
+var CLOUD_ASOF = "";        // "data as of" from the file itself
+
+function fetchSnapshot(){
+  var u = CLOUD.url + "?t=" + Date.now();
+  var h = {};
+  if(CLOUD.token) h["Authorization"] = "Bearer " + CLOUD.token;
+  return fetch(u, {cache:"no-store", headers:h}).then(function(r){
+    if(r.status === 404) throw new Error("nofile");
+    if(!r.ok) throw new Error("http " + r.status);
+    return r.text();
+  });
+}
+
+function cloudRemember(pw){
+  try{ localStorage.setItem("hisab_cloud_pw", pw); }catch(e){}
+}
+function cloudForgetPw(){
+  try{ localStorage.removeItem("hisab_cloud_pw"); }catch(e){}
+  CLOUD_STATE = "needpw"; stack.length = 0; draw();
+}
+
+function cloudLoad(pw, redraw){
+  CLOUD_STATE = "loading";
+  if(redraw !== false){ stack.length = 0; draw(); }
+  return fetchSnapshot().then(function(txt){
+    if(!txt || txt.indexOf("hisab_enc") < 0) throw new Error("not-enc");
+    return hisabDecrypt(txt, pw);
+  }).then(function(plain){
+    var obj = JSON.parse(plain);
+    if(!(obj && (obj.dash || obj.tiles))) throw new Error("not-hisab");
+    obj.is_sample = false;
+    obj._cloud = true;
+    REAL = obj; D = obj;
+    CLOUD_STATE = "ok"; CLOUD_AT = Date.now(); CLOUD_ASOF = obj.generated_at || "";
+    try{
+      localStorage.setItem("hisab_real_data", JSON.stringify(obj));
+      localStorage.setItem("hisab_cloud_last", String(CLOUD_AT));
+    }catch(e){}
+    cloudRemember(pw);
+    stack.length = 0; draw();
+    return true;
+  }).catch(function(e){
+    var m = String((e && e.message) || e);
+    if(m.indexOf("nofile") === 0){ CLOUD_STATE = "nofile"; }
+    else if(m.indexOf("Wrong password") >= 0){ CLOUD_STATE = "badpw"; }
+    else if(m.indexOf("not-enc") >= 0){ CLOUD_STATE = "nofile"; }
+    else if(m.indexOf("not-hisab") >= 0){ CLOUD_STATE = "nofile"; }
+    else { CLOUD_STATE = "offline"; }
+    if(redraw !== false){ stack.length = 0; draw(); }
+    return false;
+  });
+}
+
+function cloudBoot(){
+  CLOUD_ROUTE = true;
+  var pw = "";
+  try{ pw = localStorage.getItem("hisab_cloud_pw") || ""; }catch(e){}
+  if(!pw){ CLOUD_STATE = "needpw"; draw(); return; }
+  cloudLoad(pw, true);
+}
+
+// Password screen: ek hi baar.
+function renderCloudPassword(){
+  var h = "";
+  h += '<div class="glass" style="padding:18px 18px 16px">'+
+       '<div style="font-size:1.06rem;font-weight:600;margin-bottom:6px">'+(CLOUD_STATE==="badpw" ? "That password did not open the file" : "This phone needs your password once")+'</div>';
+  if(CLOUD_STATE==="badpw"){
+    h += '<div style="font-size:.9rem;line-height:1.6;opacity:.85">That password did not open the file. Check it and try again. If you changed the password on the PC, use the new one.</div>';
+  } else if(CLOUD_STATE==="nofile"){
+    h += '<div style="font-size:.9rem;line-height:1.6;opacity:.85">No data file has been published from your PC yet. Open Munshiji on the PC, run one sync, and press Publish in the Cloud section.</div>';
+  } else if(CLOUD_STATE==="offline"){
+    h += '<div style="font-size:.9rem;line-height:1.6;opacity:.85">The data file could not be reached just now. Check the phone internet and try again. The password is the one you set on the PC.</div>';
+  } else {
+    h += '<div style="font-size:.9rem;line-height:1.6;opacity:.85">The data is locked with the password you set in Munshiji on the PC. Type it once here; this phone remembers it.</div>';
+  }
+  h += '</div>';
+  h += '<div class="glass" style="padding:14px 16px">'+
+       '<label class="f">Password</label>'+
+       '<input class="input" type="password" id="cloudPw" style="width:100%" autocomplete="current-password">'+
+       '<div class="actions" style="margin-top:12px"><button class="btn primary" id="cloudGo">Open my data</button></div>'+
+       '<div class="sub" id="cloudMsg" style="margin-top:10px">Your password is used here on this phone and is never sent anywhere.</div>'+
+       '</div>';
+  setTimeout(function(){
+    var b = document.getElementById("cloudGo");
+    var inp = document.getElementById("cloudPw");
+    var msg = document.getElementById("cloudMsg");
+    if(inp) inp.focus();
+    function go(){
+      var pw = (inp && inp.value) || "";
+      if(pw.length < 1){ msg.textContent = "Type the password you set on the PC."; return; }
+      msg.textContent = "Opening...";
+      cloudLoad(pw, false).then(function(ok){
+        if(ok) return;
+        if(CLOUD_STATE === "badpw"){ msg.textContent = "That password did not open the file. Check it and try again."; }
+        else if(CLOUD_STATE === "nofile"){ msg.textContent = "No data file has been published from the PC yet."; }
+        else { msg.textContent = "The file could not be reached. Check the phone internet and try again."; }
+      });
+    }
+    if(b) b.onclick = go;
+    if(inp) inp.onkeydown = function(e){ if(e.key === "Enter") go(); };
+  }, 0);
+  return h;
+}
+
+// Har screen par: data kitna taaza hai, saaf shabdon me.
+function prettyWhen(v){
+  var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(v||""));
+  if(!m) return String(v||"");
+  var mo = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m[2],10)-1];
+  var h = parseInt(m[4],10), ap = h < 12 ? "am" : "pm", h12 = h % 12;
+  if(h12 === 0) h12 = 12;
+  return parseInt(m[3],10) + " " + mo + ", " + h12 + ":" + m[5] + ap;
+}
+
+function freshnessLine(){
+  if(!REAL) return "";
+  var asof = CLOUD_ASOF || (D && D.generated_at) || "";
+  var when = asof ? prettyWhen(asof) : (CLOUD_AT ? new Date(CLOUD_AT).toLocaleString() : "");
+  var tail = "";
+  if(CLOUD_STATE === "offline"){
+    tail = " The cloud did not answer just now, so this is the copy saved on this phone.";
+  } else if(PC_STATE === "offline"){
+    tail = " The PC is not reachable right now, so this is the copy saved on this phone.";
+  } else if(REAL && REAL._cloud){
+    tail = " Opened here from the locked copy your PC published.";
+  }
+  var ageH = LAST_FETCH ? (Date.now() - LAST_FETCH)/3600000 : 0;
+  if(REAL && LAST_FETCH && ageH >= 24){
+    tail += " This copy is " + Math.floor(ageH/24) + " day" + (Math.floor(ageH/24)===1?"":"s") + " old: the figures below are what the books said then, not now. Import a fresh file from Google Drive to update.";
+  } else if(REAL && LAST_FETCH && ageH >= 6){
+    tail += " This copy is " + Math.round(ageH) + " hours old. Import a fresh file from Google Drive to update.";
+  }
+  if(!when && !tail) return "";
+  return '<div class="glass" style="padding:8px 12px;margin-bottom:10px;font-size:.8rem;line-height:1.5">'+
+    '<b>Last sync:</b> '+esc(when)+' on your PC.'+esc(tail)+'</div>';
+}
+
+
+/* ---------- website wala app: key paste + Drive ---------- */
+/* Yeh page PC se nahi aaya, isliye PC ka pata yahan se nahi mil sakta.
+   Do cheezein ek-ek baar: PC ki key (entries lock karne ke liye) aur Google
+   client ID (Drive me rakhne ke liye). Uske baad sab apne aap. */
+function openHostedConnect(){
+  var st = (window.MunshiDrive && MunshiDrive.status()) || {connected:false, clientId:""};
+  push("This phone and your PC", function(){
+    var h = '<div class="glass" style="padding:14px 16px">';
+    h += '<div style="font-size:.9rem;line-height:1.6">This page is not on your PC WiFi, so an entry goes to your own Google Drive as one locked file, and your PC picks it up from there. Google cannot read it: it is locked with the key below, which only your PC and this phone have.</div>';
+    h += '</div>';
+    h += '<div class="glass" style="padding:14px 16px">';
+    h += '<label class="f">Key from the PC (Munshiji, Phone card, "Key for the web app")</label>';
+    h += '<input class="input" id="syncKeyIn" style="width:100%" placeholder="'+(hasSyncKey()? "already set" : "paste the long key here")+'">';
+    h += '<label class="f" style="margin-top:12px">Google client ID (ends with .apps.googleusercontent.com)</label>';
+    h += '<input class="input" id="driveClientIn" style="width:100%" value="'+esc(st.clientId||"")+'" placeholder="paste it once">';
+    h += '<div class="actions" style="margin-top:12px">';
+    h += '<button class="btn primary" id="saveHosted">Save</button>';
+    h += '<button class="btn" id="driveGo">'+(st.connected? "Google Drive is connected" : "Connect Google Drive")+'</button>';
+    h += '</div>';
+    h += '<div class="sub" id="hostedMsg" style="margin-top:10px">'+(st.connected? "Drive is connected. Entries go by themselves." : "Drive is not connected yet.")+'</div>';
+    h += '</div>';
+    return h;
+  });
+  setTimeout(function(){
+    var msg = document.getElementById("hostedMsg");
+    var sv = document.getElementById("saveHosted");
+    var dg = document.getElementById("driveGo");
+    if(sv) sv.onclick = function(){
+      var k = (document.getElementById("syncKeyIn").value || "").trim();
+      var c = (document.getElementById("driveClientIn").value || "").trim();
+      if(k && k.length > 30){ setSyncKey(k); }
+      if(c && window.MunshiDrive){ MunshiDrive.setClientId(c); }
+      msg.textContent = hasSyncKey() ? "Saved." : "The key is still missing: entries cannot be locked without it.";
+      if(hasSyncKey()) setTimeout(syncAfterPull, 200);
+    };
+    if(dg) dg.onclick = function(){
+      if(!window.MunshiDrive){ msg.textContent = "The Drive part did not load. Check the internet and open the page again."; return; }
+      var c = (document.getElementById("driveClientIn").value || "").trim();
+      if(c) MunshiDrive.setClientId(c);
+      msg.textContent = "Asking Google...";
+      MunshiDrive.connect().then(function(){
+        msg.textContent = "Drive is connected. Entries go by themselves.";
+        dg.textContent = "Google Drive is connected";
+        syncAfterPull();
+      }).catch(function(e){ msg.textContent = (e && e.message) || "Google did not give permission."; });
+    };
+  }, 0);
+}
+
+function openConnect(){
+  if(HOSTED) return openHostedConnect();
+  var title = SERVED ? "Code from the PC" : "Connect to this PC";
+  push(title, function(){
+    var h = '<div class="glass" style="padding:14px 16px">';
+    if(SERVED){
+      h += '<div style="font-size:.9rem;line-height:1.6">This page came from your own PC, so the address is already right. On the PC, open Munshiji and look at the Phone card: it shows a 4 digit code. Type that code here once.</div>';
+      h += '<input class="input" id="pcCode" inputmode="numeric" placeholder="4 digit code" style="width:100%;margin-top:12px" value="'+(PC && PC.code? esc(PC.code) : "")+'">';
+    } else {
+      h += '<div style="font-size:.9rem;line-height:1.6">On the PC, open Munshiji and look at the Phone card. It shows one line, like <b>192.168.1.5&nbsp;&nbsp;4821</b>. Type that line here once. After this the phone gets the data by itself.</div>';
+      h += '<input class="input" id="pcLine" placeholder="192.168.1.5  4821" style="width:100%;margin-top:12px" value="'+(PC? esc(PC.host+"  "+PC.code) : "")+'">';
+    }
+    h += '<div class="actions" style="margin-top:12px"><button class="btn primary" id="pcGo">Connect</button></div>';
+    h += '<div class="sub" id="pcMsg" style="margin-top:10px">Phone and PC must be on the same WiFi. Nothing leaves your network.</div>';
+    if(PC){
+      h += '<div class="actions" style="margin-top:10px"><button class="btn" id="pcForget">Forget this PC</button></div>';
+    }
+    h += '</div>';
+    setTimeout(function(){
+      var msg = document.getElementById("pcMsg");
+      var go = document.getElementById("pcGo");
+      if(SERVED && go) go.onclick = function(){
+        var code = (document.getElementById("pcCode").value || "").replace(/\D/g, "");
+        if(code.length !== 4){ msg.textContent = "The code is the 4 digits shown on the PC."; return; }
+        msg.textContent = "Checking...";
+        savePC({host: SERVED_HOST, port: SERVED_PORT, code: code});
+        pullFromPC(false).then(function(ok){
+          if(ok){
+            return ensureSyncReady().then(function(gotKey){
+              msg.textContent = gotKey ? "Connected." : "Connected, but the PC did not give the entry key. Try the code again.";
+              stack.length = 0; draw();
+              syncAfterPull();
+            });
+          }
+          msg.textContent = "The PC did not answer with that code. Check the code on the PC and try again.";
+        });
+      };
+      if(!SERVED && go) go.onclick = function(){
+        var line = (document.getElementById("pcLine").value || "").trim();
+        var ipm = line.match(/(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?/);
+        var codes = line.match(/\d{4}/g) || [];
+        if(!ipm){ msg.textContent = "Type the line exactly as the PC shows it."; return; }
+        var host = ipm[1];
+        var port = ipm[2] ? parseInt(ipm[2], 10) : 0;
+        var code = codes.length ? codes[codes.length - 1] : "";
+        if(!code){ msg.textContent = "The line must end with the 4 digit code from the PC."; return; }
+        msg.textContent = "Looking for the PC...";
+        findPC(host, port).then(function(found){
+          found.code = code;
+          savePC(found);
+          return pullFromPC(false);
+        }).then(function(ok){
+          if(ok){
+            return ensureSyncReady().then(function(){
+              msg.textContent = "Connected.";
+              stack.length = 0; draw();
+              syncAfterPull();
+            });
+          } else {
+            msg.textContent = "The PC answered but would not give the data. Check the code on the PC.";
+          }
+        }).catch(function(){
+          msg.textContent = "No PC answered at that address. Check the WiFi and type the line again.";
+        });
+      };
+      var fg = document.getElementById("pcForget");
+      if(fg) fg.onclick = function(){ forgetPC(); stack.length = 0; draw(); };
+    }, 0);
+    return h;
+  });
+}
+/* Ek hi theme: PC wali light theme. Rang badalne ka button hata diya. */
+document.body.removeAttribute("data-theme");
+
+function inr(n){
+  if(n===null||n===undefined||isNaN(n)) return "-";
+  var neg = n<0; n=Math.abs(Math.round(n));
+  var s = String(n), last3 = s.slice(-3), rest = s.slice(0,-3);
+  if(rest) last3 = rest.replace(/\B(?=(\d{2})+(?!\d))/g,",")+","+last3;
+  return (neg?"-":"")+"\u20B9"+last3;
+}
+function pct(now,prev){
+  if(!prev) return "";
+  var p = Math.round((now-prev)/prev*100);
+  return (p>=0?"+":"")+p+"% vs pichla mahina";
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+var stack = [];   // navigation stack of {title, render}
+var view = document.getElementById("view");
+var titleEl = document.getElementById("title");
+var backBtn = document.getElementById("backBtn");
+var subline = document.getElementById("subline");
+var badgeWrap = document.getElementById("badgeWrap");
+var foot = document.getElementById("foot");
+
+var currentCSV = null; // {filename, rows:[[..]]}
+
+function setChrome(){
+  titleEl.textContent = stack.length? stack[stack.length-1].title : "Munshiji";
+  backBtn.className = "back"+(stack.length? " show":"");
+  subline.textContent = D ? (D.company+"  |  "+(D.fin_year||"")+"  |  Last sync: "+prettyWhen(D.generated_at))
+    : (CLOUD_ROUTE ? "Locked copy from your PC - password needed" : "Not connected to the PC yet");
+  var cloudNow = CLOUD_ROUTE || (REAL && REAL._cloud);
+  badgeWrap.innerHTML = REAL
+    ? (cloudNow
+        ? '<span class="sample-badge" style="background:var(--green-soft);border-color:rgba(23,145,79,.35);color:var(--green-ink)">REAL TALLY DATA - leaves your PC locked, opened here with your password</span>'
+        : (HOSTED
+            ? '<span class="sample-badge" style="background:var(--green-soft);border-color:rgba(23,145,79,.35);color:var(--green-ink)">REAL TALLY DATA - last copy from your PC, opened here with your password</span>'
+            : '<span class="sample-badge" style="background:var(--green-soft);border-color:rgba(23,145,79,.35);color:var(--green-ink)">REAL TALLY DATA - comes from your PC, stays on your WiFi</span>'))
+    : (D && D.is_sample) ? '<span class="sample-badge">SAMPLE DATA - demo only. Real data comes from your PC</span>' : "";
+  foot.innerHTML = ((REAL && REAL._cloud) || CLOUD_ROUTE)
+    ? "Munshiji - Tally Mobile Dashboard (read-only)<br>Your books leave the PC only locked with your password, to your own Google Drive. Nobody can read them there without it. Nothing ever goes to GitHub."
+    : "Munshiji - Tally Mobile Dashboard (read-only)<br>Real Tally data stays on this phone and on your PC. No cloud, no GitHub, nothing leaves your WiFi.";
+}
+
+function push(title, renderFn, csv){
+  stack.push({title:title, render:renderFn, csv:csv||null});
+  draw();
+}
+function pop(){
+  stack.pop(); draw();
+}
+function tabsPaint(){
+  var t = stack.length ? stack[stack.length-1].title : "";
+  var map = { "Sales":"sales", "Purchases":"purch", "Search":"search" };
+  var on = map[t] || (stack.length ? "" : "dash");
+  document.querySelectorAll("#tabbar button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === on); });
+}
+function draw(){
+  var top = stack.length? stack[stack.length-1] : null;
+  currentCSV = top? top.csv : null;
+  if(!D && (CLOUD_STATE === "needpw" || CLOUD_STATE === "badpw" || CLOUD_STATE === "nofile" || CLOUD_STATE === "loading" || CLOUD_STATE === "offline")){
+    view.innerHTML = (CLOUD_STATE === "loading")
+      ? '<div class="glass" style="padding:16px">Opening your data...</div>'
+      : renderCloudPassword();
+    setChrome();
+    window.scrollTo(0,0);
+    return;
+  }
+  view.innerHTML = (stack.length ? "" : freshnessLine()) + (top? top.render() : renderHome());
+  setChrome(); tabsPaint();
+  window.scrollTo(0,0);
+}
+backBtn.onclick = pop;
+document.querySelectorAll("#tabbar button").forEach(function(b){
+  b.onclick = function(){
+    var t = b.dataset.t;
+    stack.length = 0;
+    if(t === "sales") openSales();
+    else if(t === "purch") openPurchases();
+    else if(t === "search") openSearch();
+    else draw();
+  };
+});
+
+/* ---------- CSV export ---------- */
+function csvBtnHTML(){
+  return currentCSV? '<div class="actions"><button class="btn" id="csvBtn">&#8681; CSV Export</button></div>' : "";
+}
+function bindCSV(){
+  var b = document.getElementById("csvBtn");
+  if(!b||!currentCSV) return;
+  b.onclick = function(){
+    var lines = currentCSV.rows.map(function(r){
+      return r.map(function(c){
+        c = String(c==null?"":c);
+        return /[",\n]/.test(c)? '"'+c.replace(/"/g,'""')+'"' : c;
+      }).join(",");
+    }).join("\n");
+    var blob = new Blob(["\uFEFF"+lines], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = currentCSV.filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  };
+}
+
+/* ---------- encryption (Go exe / hisab_crypto.py ke saath same format) ---------- */
+function b64enc(bytes){ var s=""; for(var i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s); }
+function b64dec(s){ return Uint8Array.from(atob(s), function(c){return c.charCodeAt(0);}); }
+async function _keys(password, salt){
+  var pw = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  var keyBytes = new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:salt,iterations:200000,hash:"SHA-256"}, pw, 256));
+  var hkData = new Uint8Array(36); hkData.set([104,109,97,99],0); hkData.set(keyBytes,4);
+  var hk = new Uint8Array(await crypto.subtle.digest("SHA-256", hkData));
+  return {keyBytes:keyBytes, hk:hk};
+}
+async function hisabEncrypt(plainText, password){
+  var salt = crypto.getRandomValues(new Uint8Array(16));
+  var iv = crypto.getRandomValues(new Uint8Array(16));
+  var k = await _keys(password, salt);
+  var hkKey = await crypto.subtle.importKey("raw", k.hk, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  var aesKey = await crypto.subtle.importKey("raw", k.keyBytes, {name:"AES-CBC"}, false, ["encrypt"]);
+  var ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-CBC",iv:iv}, aesKey, new TextEncoder().encode(plainText)));
+  var msg = new Uint8Array(32+ct.length); msg.set(salt,0); msg.set(iv,16); msg.set(ct,32);
+  var mac = await crypto.subtle.sign("HMAC", hkKey, msg);
+  return JSON.stringify({hisab_enc:1, salt:b64enc(salt), iv:b64enc(iv), hmac:b64enc(new Uint8Array(mac)), data:b64enc(ct)}, null, 2);
+}
+async function hisabDecrypt(text, password){
+  var ef = JSON.parse(text);
+  var salt=b64dec(ef.salt), iv=b64dec(ef.iv), ct=b64dec(ef.data), want=b64dec(ef.hmac);
+  var k = await _keys(password, salt);
+  var hkKey = await crypto.subtle.importKey("raw", k.hk, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  var msg = new Uint8Array(salt.length+iv.length+ct.length);
+  msg.set(salt,0); msg.set(iv,salt.length); msg.set(ct,salt.length+iv.length);
+  var mac = new Uint8Array(await crypto.subtle.sign("HMAC", hkKey, msg));
+  if(mac.length!==want.length) throw new Error("Wrong password, or the file was changed.");
+  for(var i=0;i<mac.length;i++) if(mac[i]!==want[i]) throw new Error("Wrong password, or the file was changed.");
+  var aesKey = await crypto.subtle.importKey("raw", k.keyBytes, {name:"AES-CBC"}, false, ["decrypt"]);
+  var pt = await crypto.subtle.decrypt({name:"AES-CBC",iv:iv}, aesKey, ct);
+  return new TextDecoder().decode(pt);
+}
+
+/* ---------- entries queue (phone se Tally) ---------- */
+var QUEUE = [];
+try{ QUEUE = JSON.parse(localStorage.getItem("hisab_queue")||"[]"); if(!Array.isArray(QUEUE)) QUEUE=[]; }catch(e){ QUEUE=[]; }
+function saveQueue(){ try{ localStorage.setItem("hisab_queue", JSON.stringify(QUEUE)); }catch(e){} }
+
+/* ---------- entries seedha PC tak (wahi WiFi, bina file) ---------- */
+/* Entry phone par banti hai, chabi se lock hoti hai, aur seedha is PC ko
+   chali jaati hai. PC use usi shabdon me rakhta hai jo yahan likhe gaye;
+   Tally me entry wahi daalta hai, haath se. File, WhatsApp, folder - kuch
+   nahi. Jab PC saamne na ho, entry yahin padi rehti hai aur PC milte hi
+   khud chali jaati hai. */
+var SYNC_KEY_LS = "munshi_sync_key";
+var SYNC_DONE_LS = "munshi_entry_done";
+var SYNC_STATE = "idle";        // idle | nopc | nokey | sending | ok | offline
+var SYNC_MSG = "";
+var SYNC_AT = 0;
+var SYNC_DONE = [];
+try{ SYNC_DONE = JSON.parse(localStorage.getItem(SYNC_DONE_LS)||"[]")||[]; }catch(e){ SYNC_DONE=[]; }
+
+function syncKey(){ try{ return localStorage.getItem(SYNC_KEY_LS)||""; }catch(e){ return ""; } }
+function setSyncKey(k){ try{ localStorage.setItem(SYNC_KEY_LS, String(k||"")); }catch(e){} }
+function hasSyncKey(){ return !!syncKey(); }
+function syncUsable(){ return !!(window.crypto && crypto.subtle && hasSyncKey()); }
+function pcBaseURL(){
+  if(SERVED) return "";
+  if(PC && PC.host) return "http://" + PC.host + ":" + PC.port;
+  return "";
+}
+function newSyncId(){ var a=new Uint8Array(16); crypto.getRandomValues(a); return syncHex(a); }
+function syncB64(buf){ var a=new Uint8Array(buf), s=""; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
+function syncUnb64(str){ var s=atob(str), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+function syncHex(buf){ var a=new Uint8Array(buf), s=""; for(var i=0;i<a.length;i++) s+=("0"+a[i].toString(16)).slice(-2); return s; }
+function syncTE(s){ return new TextEncoder().encode(s); }
+function syncConcat(parts){
+  var n=0,i; for(i=0;i<parts.length;i++) n+=parts[i].length;
+  var o=new Uint8Array(n), k=0;
+  for(i=0;i<parts.length;i++){ o.set(parts[i],k); k+=parts[i].length; }
+  return o;
+}
+function syncSubkey(purpose){
+  return crypto.subtle.importKey("raw", syncUnb64(syncKey()), {name:"HMAC",hash:"SHA-256"}, false, ["sign"])
+    .then(function(hk){ return crypto.subtle.sign("HMAC", hk, syncTE("hisab-sync-v1/" + purpose)); })
+    .then(function(sig){ return new Uint8Array(sig); });
+}
+function syncSeal(id, text){
+  var iv = new Uint8Array(12); crypto.getRandomValues(iv);
+  return syncSubkey("entry")
+    .then(function(ek){ return crypto.subtle.importKey("raw", ek, "AES-GCM", false, ["encrypt"]); })
+    .then(function(ck){ return crypto.subtle.encrypt({name:"AES-GCM", iv:iv, additionalData:syncTE(id)}, ck, syncTE(text)); })
+    .then(function(ctBuf){
+      var ct = new Uint8Array(ctBuf);
+      return syncSubkey("mac")
+        .then(function(mk){ return crypto.subtle.importKey("raw", mk, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]); })
+        .then(function(hk){ return crypto.subtle.sign("HMAC", hk, syncConcat([syncTE(id), iv, ct])); })
+        .then(function(mac){
+          return {hisab_sync:"1", v:1, id:id, from:"phone",
+            created_at:new Date().toISOString(),
+            iv:syncB64(iv), ct:syncB64(ct), mac:syncHex(mac)};
+        });
+    });
+}
+function syncSign(ts, body){
+  return syncSubkey("http")
+    .then(function(mk){ return crypto.subtle.importKey("raw", mk, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]); })
+    .then(function(hk){ return crypto.subtle.sign("HMAC", hk, syncConcat([syncTE("POST\n/api/phone/entry\n"+ts+"\n"), syncTE(body)])); })
+    .then(function(sig){ return syncHex(sig); });
+}
+function deviceLabel(){
+  var ua = navigator.userAgent || "";
+  if(/iPhone|iPad/.test(ua)) return "iPhone";
+  if(/Android/.test(ua)) return "Android phone";
+  return "your phone";
+}
+function entryLines(e){
+  return [
+    {label:"Type", value: (TYPE_NAMES[e.type] || e.type)},
+    {label:"Date", value: e.date},
+    {label:"Party name", value: e.party},
+    {label:"Amount (Rs)", value: String(e.amount)},
+    {label:"Narration", value: (e.narration || "")}
+  ];
+}
+function syncPendingCount(){ return QUEUE.filter(function(e){ return !e.sent && !e.exported; }).length; }
+
+/* Chabi pairing ke waqt milti hai. Ek hi baar. */
+function fetchSyncKey(){
+  if(!PC || !PC.code) return Promise.resolve(false);
+  var url = pcBaseURL() + "/api/phone/key?code=" + encodeURIComponent(PC.code);
+  return fetchJSON(url, 5000).then(function(j){
+    if(j && j.key){ setSyncKey(j.key); return true; }
+    return false;
+  }).catch(function(){ return false; });
+}
+function ensureSyncReady(){
+  if(!PC || !PC.code) return Promise.resolve(false);
+  if(hasSyncKey()) return Promise.resolve(true);
+  return fetchSyncKey();
+}
+
+/* Queue ko PC tak le jao. Har entry alag envelope me, apni id ke saath.
+   PC "mil gaya" kahe tabhi queue se hatti hai. */
+/* Entry kahan se jaayegi: PC se seedha (WiFi), ya Drive ke through. */
+function syncRoute(){
+  if(PC && PC.code) return "lan";
+  if(window.MunshiDrive && MunshiDrive.connected()) return "drive";
+  return "";
+}
+function pushQueue(opts){
+  opts = opts || {};
+  if(!syncRoute()){ SYNC_STATE = "nopc"; return Promise.resolve({sent:0, left:syncPendingCount(), error:""}); }
+  if(!syncUsable()){ SYNC_STATE = "nokey"; return Promise.resolve({sent:0, left:syncPendingCount(), error:""}); }
+  var wait = QUEUE.filter(function(e){ return !e.sent && !e.exported; });
+  if(!wait.length){ return Promise.resolve({sent:0, left:0, error:""}); }
+  if(SYNC_STATE === "sending") return Promise.resolve({sent:0, left:wait.length, error:""});
+  SYNC_STATE = "sending";
+  var base = pcBaseURL(), sent = 0, err = "";
+  var chain = Promise.resolve();
+  wait.forEach(function(e){
+    chain = chain.then(function(){
+      if(!e.sync_id) e.sync_id = newSyncId();
+      var id = e.sync_id;
+      if(!e.typed_at) e.typed_at = new Date().toISOString();
+      var body = JSON.stringify({
+        kind:"entry", id:id, typed_by:deviceLabel(), typed_at:e.typed_at,
+        type:(TYPE_NAMES[e.type]||e.type), type_key:e.type, date:e.date, party:e.party, amount:e.amount,
+        narration:(e.narration||""), lines:entryLines(e)
+      });
+      function viaDrive(env){
+        var raw = JSON.stringify(env);
+        return MunshiDrive.upload(id, raw).then(function(){ return {ok:true, status:200}; })
+          .catch(function(e){
+            return {ok:false, status:0, json:function(){ return {error:(e && e.message) || "Drive did not take it"}; }};
+          });
+      }
+      /* PC ne kaha "yeh phone is PC ka nahi" - matlab chabi badal gayi hai
+         (app dobara install hui, ya data folder naya hai). Ek baar nayi
+         chabi lo, phir wahi entry dobara bhejo. */
+      var send = (syncRoute() === "drive")
+        ? function(env){ return viaDrive(env); }
+        : function(env){
+            var raw = JSON.stringify(env);
+            var ts = Math.floor(Date.now()/1000);
+            return syncSign(ts, raw).then(function(sig){
+              return fetch(base + "/api/phone/entry", {
+                method:"POST",
+                headers:{"Content-Type":"application/json", "X-Munshi-Auth":"ts="+ts+";sig="+sig},
+                body:raw
+              });
+            }).then(function(r){
+              if(r.status !== 401) return r;
+              return fetchSyncKey().then(function(got){ return got ? send(env) : r; });
+            });
+          };
+      return syncSeal(id, body).then(function(env){ return send(env); }).then(function(r){
+        if(r.ok || r.status === 409){ e.sent = true; e.sent_at = new Date().toISOString(); sent++; return; }
+        return r.json().catch(function(){ return {}; }).then(function(j){
+          err = (j && j.error) || ("PC answered " + r.status);
+          throw new Error(err);
+        });
+      });
+    }).catch(function(x){
+      if(!err) err = String((x && x.message) || x || "PC not reachable");
+    });
+  });
+  return chain.then(function(){
+    saveQueue();
+    SYNC_AT = Date.now();
+    if(sent){
+      SYNC_DONE.push({n:sent, at:new Date().toISOString()});
+      try{ localStorage.setItem(SYNC_DONE_LS, JSON.stringify(SYNC_DONE.slice(-20))); }catch(e){}
+    }
+    var left = syncPendingCount();
+    SYNC_STATE = left ? (err ? "offline" : "idle") : "ok";
+    SYNC_MSG = err;
+    if(opts.redraw){ draw(); }
+    return {sent:sent, left:left, error:err};
+  });
+}
+
+/* PC mil gaya to queue khud chali jaaye. */
+function syncAfterPull(){
+  if(!syncRoute()) return;
+  ensureSyncReady().then(function(){ return pushQueue({redraw:false}); }).then(function(r){
+    if(r.sent && stack.length && stack[stack.length-1].title === ENTRIES_TITLE){
+      stack.pop(); openEntries();
+    }
+  }).catch(function(){});
+}
+var ENTRIES_TITLE = "Phone se Tally entries";
+/* Diagnostics, only when the page is opened with ?debug=1. Nothing here
+   changes what the app does, and a normal phone never gets these handles. */
+try{ if(/[?&]debug=1\b/.test(location.search)) window.__munshiSync = {pushQueue: pushQueue, syncRoute: syncRoute, syncSeal: syncSeal, syncKey: syncKey}; }catch(e){}
+
+
+function finishImport(obj){
+  if(!obj || typeof obj.company === "undefined" || !(obj.dash || obj.tiles)){
+    alert("This is not a Munshiji data file. Choose the file made by Munshiji on the Tally PC, or a backup made by this app."); return false;
+  }
+  obj.is_sample = false;
+  try{ localStorage.setItem("hisab_real_data", JSON.stringify(obj)); }
+  catch(e){ alert("Could not save on the phone (storage may be full). The data already on the phone was left as it was."); return false; }
+  REAL = obj; D = obj; stack.length = 0; draw();
+  return true;
+}
+/* importFileText: ek file ka text lo aur lagao. Sab kuch yahin se guzarta hai,
+   taaki galat ya kharab file purana data chhede bina ruk jaaye.
+   askPass: function jo passcode poochta hai (browser me prompt, test me stub). */
+async function importFileText(text, askPass){
+  var obj;
+  try{ obj = JSON.parse(text); }
+  catch(e){ alert("Could not read the file. Choose a Munshiji data file, or a backup made by this app."); return false; }
+  if(obj && obj.hisab_enc === 1){
+    var pass = askPass();
+    if(!pass) return false;
+    var plain;
+    try{ plain = await hisabDecrypt(text, pass); }
+    catch(e){
+      alert("This file did not open. Either the passcode is not the one it was made with, or the file was changed in between.\n\nIf the passcode is forgotten, this file cannot be opened by anyone, including us. The books on the phone are not touched; make a new backup when you can.");
+      return false;
+    }
+    var o2;
+    try{ o2 = JSON.parse(plain); }
+    catch(e){ alert("After opening the file, it could not be read."); return false; }
+    return finishImport(o2);
+  }
+  return finishImport(obj);
+}
+function pickFile(){
+  var inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,.enc,application/json,text/plain,application/octet-stream";
+  inp.onchange = function(){
+    var f = inp.files && inp.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      importFileText(String(rd.result), function(){
+        return prompt("This file is locked. Type the passcode you set when you made it:");
+      });
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+/* ---------- BACKUP: passcode se locked file, WhatsApp se bhejo ---------- */
+/* File hamesha locked. Passcode app kabhi dikhata nahi, file me likhta nahi,
+   aur WhatsApp se nahi jaata. Share fail ho to purana backup waisa hi rehta hai. */
+var BACKUP_PW_KEY = "hisab_backup_pw";
+function backupPw(){ try{ return localStorage.getItem(BACKUP_PW_KEY)||""; }catch(e){ return ""; } }
+function backupSetPw(p){ try{ localStorage.setItem(BACKUP_PW_KEY, p); }catch(e){} }
+function backupFileName(){
+  var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+  return "hisab-backup-" + d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + ".enc.json";
+}
+function openBackup(){
+  var has = !!backupPw();
+  push("Backup for WhatsApp", function(){
+    var h = '<div class="glass" style="padding:14px 16px;font-size:.88rem;line-height:1.7">'
+      + 'This makes one file of your account books and sends it through WhatsApp, so the same books can be opened on your laptop or another phone. '
+      + 'The file is locked with a passcode. The passcode is never written into the file and never sent with it; only you keep it.</div>';
+    if(has){
+      h += '<div class="section-h">Passcode</div><div class="glass"><div class="blank">A passcode is already set on this phone. The file will be locked with it.</div></div>';
+    } else {
+      h += '<div class="section-h">Set a passcode first</div>'
+        + '<div class="glass" style="padding:14px 16px">'
+        + '<div class="sub" style="margin-bottom:10px">This file holds your account books. Choose a passcode and keep it safe. Without it the file cannot be opened, not by us and not by anyone else.</div>'
+        + '<input class="input" id="bp1" type="password" autocomplete="new-password" placeholder="passcode, at least 8 characters" style="width:100%;margin-bottom:10px">'
+        + '<input class="input" id="bp2" type="password" autocomplete="new-password" placeholder="same passcode again" style="width:100%">'
+        + '</div>';
+    }
+    h += '<div class="actions"><button class="btn primary" id="bpGo">'+(has?"Create backup and share":"Set passcode and share")+'</button></div>';
+    h += '<div class="muted" id="bpMsg" style="font-size:.8rem;margin-top:12px;line-height:1.6"></div>';
+    return h;
+  });
+  setTimeout(function(){
+    var b = document.getElementById("bpGo"); if(!b) return;
+    b.onclick = function(){ doBackupShare(b); };
+  }, 0);
+}
+async function doBackupShare(btn){
+  function msg(t){ var e=document.getElementById("bpMsg"); if(e) e.textContent = t; }
+  if(!D || !D.company){ msg("There is no Tally data on this phone yet. Connect to the PC or import a file first."); return; }
+  var pw = backupPw();
+  if(!pw){
+    var i1 = document.getElementById("bp1"), i2 = document.getElementById("bp2");
+    var p1 = i1 ? i1.value : "", p2 = i2 ? i2.value : "";
+    if(p1.length < 8){ msg("Use at least 8 characters for the passcode."); return; }
+    if(p1 !== p2){ msg("The two passcodes are different. Nothing was sent."); return; }
+    pw = p1;
+    backupSetPw(pw);
+  }
+  btn.disabled = true; msg("Locking the file...");
+  var text;
+  try{ text = await hisabEncrypt(JSON.stringify(D), pw); }
+  catch(e){ btn.disabled = false; msg("The file could not be locked. Nothing was sent."); return; }
+  var name = backupFileName();
+  var file = new File([text], name, {type:"application/json"});
+  var shared = false;
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title:"Munshiji backup", text:"Munshiji backup of my account books, locked with a passcode."});
+      shared = true;
+      msg("Sent. The file is locked, and the passcode is not inside it.");
+    }catch(e){
+      if(e && e.name === "AbortError"){ msg("Share cancelled. Nothing was changed."); btn.disabled = false; return; }
+      msg("WhatsApp did not take the file, so nothing was sent. Nothing else was changed. The backup has also been saved in Downloads.");
+    }
+  } else {
+    msg("This phone cannot share files straight from the browser, so the backup has been saved in Downloads. Attach it in WhatsApp yourself.");
+  }
+  if(!shared){
+    try{
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"application/json"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    }catch(e){}
+  }
+  btn.disabled = false;
+}
+
+function forgetData(){
+  if(!confirm("Remove the real Tally data from this phone? The file on the PC stays safe.")) return;
+  try{ localStorage.removeItem("hisab_real_data"); }catch(e){}
+  REAL = null; D = SAMPLE; stack.length = 0; draw();
+}
+
+/* ---------- HOME ---------- */
+
+/* ---------- BOOKS: wahi dashboard jo PC par hai ---------- */
+var BOOKS = [
+  {id:"day",   name:"Day Book"},
+  {id:"sales", name:"Sales Book",    buckets:["sales"]},
+  {id:"purch", name:"Purchase Book", buckets:["purchase"]},
+  {id:"bank",  name:"Bank Book",     buckets:["bank_receipt","payment"]},
+  {id:"party", name:"Parties",       special:"parties"},
+  {id:"types", name:"Voucher Types", special:"types"}
+];
+var MON3 = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function dmyToISO(s){
+  var m = String(s||"").match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+  if(!m) return "";
+  var mm = MON3[m[2].toLowerCase()]; if(!mm) return "";
+  return m[3] + "-" + ("0"+mm).slice(-2) + "-" + ("0"+m[1]).slice(-2);
+}
+function booksData(){ return (D && D.dash && D.dash.books) || null; }
+function bookDef(id){
+  for(var i=0;i<BOOKS.length;i++){ if(BOOKS[i].id===id) return BOOKS[i]; }
+  return BOOKS[0];
+}
+function otherTypesCount(){
+  var b = booksData(); if(!b) return 0;
+  return (b.vouchers||[]).filter(function(v){ return v.bucket === "other"; }).length;
+}
+function booksSummaryHTML(){
+  var b = booksData(); if(!b) return "";
+  var t = b.totals || {}, c = (D.dash && D.dash.counts) || {};
+  // Rang wahi matlab batata hai jo PC par: hara paisa andar, orange bahar,
+  // lemon total. Baaki neutral.
+  var cells = [
+    ["Vouchers", String(t.count||0), ""],
+    ["Total amount", inr(t.all), "t4"],
+    ["Sales", String(c.sales||0), "t1"],
+    ["Purchase", String(c.purchase||0), "t3"],
+    ["Bank receipts", String(c.bank_receipt||0), "t2"],
+    ["Payments", String(c.payment||0), "t3"],
+    ["Other types", String(otherTypesCount()), ""],
+    ["Parties", String((b.party_balances||[]).length), ""]
+  ];
+  var h = '<div class="tiles" style="grid-template-columns:repeat(2,1fr)">';
+  cells.forEach(function(kv){
+    h += '<div class="tile glass '+kv[2]+'"><div class="lbl">'+esc(kv[0])+'</div><div class="val" style="font-size:1.02rem">'+esc(kv[1])+'</div></div>';
+  });
+  return h + '</div>';
+}
+function bookAmount(def){
+  var b = booksData(); if(!b) return "";
+  var t = b.totals || {};
+  if(def.special === "parties") return (b.party_balances||[]).length + " parties";
+  if(def.special === "types") return (b.type_counts||[]).length + " types";
+  if(def.id === "day") return (t.count||0) + " vouchers";
+  if(def.id === "sales") return inr(t.sales);
+  if(def.id === "purch") return inr(t.purchase);
+  if(def.id === "bank") return inr((t.bank_receipt||0) + (t.payment||0));
+  return "";
+}
+function bookHint(def){
+  if(def.id === "day") return "All vouchers, by date, newest first";
+  if(def.id === "sales") return "Sales vouchers only";
+  if(def.id === "purch") return "Purchase vouchers only";
+  if(def.id === "bank") return "Bank receipts and payments";
+  if(def.id === "party") return "Party wise, to collect and to pay";
+  return "Every voucher type, your own ones too";
+}
+function booksListHTML(){
+  var h = '<div class="mod-list">';
+  BOOKS.forEach(function(def){
+    var ic = def.id==="day" ? "&#128214;" : def.id==="sales" ? "&#128200;" : def.id==="purch" ? "&#128722;"
+           : def.id==="bank" ? "&#127974;" : def.id==="party" ? "&#128101;" : "&#127991;";
+    h += mod(ic, def.name, bookHint(def), bookAmount(def), function(){ openBook(def.id); });
+  });
+  return h + '</div>';
+}
+function bookRowsHTML(def, from, to){
+  var b = booksData();
+  if(!b) return '<div class="empty">This data file has no book data yet. Run a fresh sync on the PC.</div>';
+  if(def.special === "parties"){
+    var ps = b.party_balances || [];
+    if(!ps.length) return '<div class="empty">No parties in this sync.</div>';
+    var srcNote = b.balance_source ? '<div class="chartnote" style="padding:6px 10px 0">Balances read from Tally in this sync, not added up from vouchers.</div>' : '';
+    var dr = 0, cr = 0;
+    var h = '<div class="glass tbl-card"><table><tr><th>Party</th><th class="num">Balance</th></tr>';
+    ps.forEach(function(p){
+      dr += p.dr||0; cr += p.cr||0;
+      var bal = p.has_balance ? (p.dr ? inr(p.dr)+" Dr" : inr(p.cr)+" Cr") : "&#8212;";
+      h += '<tr><td>'+esc(p.name)+'<div style="font-size:.72rem;opacity:.65">'+esc(p.group||"")+' &#183; '+(p.vouchers||0)+' vouchers</div></td><td class="num">'+bal+'</td></tr>';
+    });
+    h += '<tr class="tot-row"><td>To collect / to pay</td><td class="num">'+esc(inr(dr))+' / '+esc(inr(cr))+'</td></tr>';
+    return h + '</table></div>';
+  }
+  if(def.special === "types"){
+    var ts = b.type_counts || [];
+    if(!ts.length) return '<div class="empty">No voucher types in this sync.</div>';
+    var h = '<div class="glass tbl-card"><table><tr><th>Voucher type</th><th class="num">Count</th><th class="num">Amount</th></tr>';
+    var n = 0, sum = 0;
+    ts.forEach(function(t){ n += t.count||0; sum += t.amount||0;
+      h += '<tr><td>'+esc(t.type)+'</td><td class="num">'+(t.count||0)+'</td><td class="num">'+esc(inr(t.amount))+'</td></tr>'; });
+    h += '<tr class="tot-row"><td>Total</td><td class="num">'+n+'</td><td class="num">'+esc(inr(sum))+'</td></tr>';
+    return h + '</table></div>';
+  }
+  var f = (from||"").replace(/-/g,""), t2 = (to||"").replace(/-/g,"");
+  var vs = (b.vouchers||[]).filter(function(v){
+    var d = v.ymd || "";
+    if(f && d && d < f) return false;
+    if(t2 && d && d > t2) return false;
+    return true;
+  });
+  if(def.buckets) vs = vs.filter(function(v){ return def.buckets.indexOf(v.bucket) >= 0; });
+  if(!vs.length) return '<div class="empty">Nothing in this period.</div>';
+  var total = 0;
+  vs.forEach(function(v){ total += v.amount||0; });
+  var h = "";
+  if(def.id === "day"){
+    var groups = {}, order = [];
+    vs.forEach(function(v){ var k = v.ymd || v.date; if(!groups[k]){ groups[k] = []; order.push(k); } groups[k].push(v); });
+    order.sort().reverse();
+    h = '<div class="glass tbl-card"><table><tr><th>Voucher</th><th class="num">Amount</th></tr>';
+    order.forEach(function(k){
+      var list = groups[k], daySum = 0;
+      list.forEach(function(v){ daySum += v.amount||0; });
+      h += '<tr class="dayrow"><td colspan="2">'+esc(list[0].date)+' &#183; '+list.length+' voucher'+(list.length===1?'':'s')+' &#183; '+esc(inr(daySum))+'</td></tr>';
+      list.forEach(function(v){
+        h += '<tr><td>'+esc(v.no||"-")+'<div style="font-size:.72rem;opacity:.65">'+esc(v.party||"")+' &#183; '+esc(v.type||"")+'</div></td><td class="num">'+esc(inr(v.amount))+'</td></tr>';
+      });
+    });
+  } else {
+    h = '<div class="glass tbl-card"><table><tr><th>Date / party</th><th class="num">Amount</th></tr>';
+    vs.forEach(function(v){
+      h += '<tr><td>'+esc(v.date)+'<div style="font-size:.72rem;opacity:.65">'+esc(v.party||"")+' &#183; '+esc(v.type||"")+'</div></td><td class="num">'+esc(inr(v.amount))+'</td></tr>';
+    });
+  }
+  h += '<tr class="tot-row"><td>Total &#183; '+vs.length+' vouchers</td><td class="num">'+esc(inr(total))+'</td></tr>';
+  return h + '</table></div>';
+}
+function openBook(id){
+  var def = bookDef(id);
+  push(def.name, function(){
+    var b = booksData();
+    if(!b) return '<div class="empty">This data file has no book data yet. Run a fresh sync on the PC.</div>';
+    var t = b.totals || {};
+    var from = dmyToISO(t.from||""), to = dmyToISO(t.to||"");
+    var h = '<div class="glass" style="padding:12px">';
+    if(def.special){
+      h += '<div class="sub">'+esc(def.id==="party" ? "Balances are as of the sync." : "Every voucher type in this sync.")+'</div>';
+    } else {
+      h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+         + '<div><div class="sub" style="margin-bottom:4px">From</div>'
+         + '<input class="input" type="date" id="bkFrom" value="'+from+'" style="width:100%"></div>'
+         + '<div><div class="sub" style="margin-bottom:4px">To</div>'
+         + '<input class="input" type="date" id="bkTo" value="'+to+'" style="width:100%"></div>'
+         + '</div>'
+         + '<div style="margin-top:10px"><button class="btn" id="bkAll">Whole period</button></div>';
+    }
+    h += '</div><div id="bkBox" style="margin-top:10px">' + bookRowsHTML(def, from, to) + '</div>';
+    setTimeout(function(){
+      var box = document.getElementById("bkBox");
+      function repaint(){
+        var f = document.getElementById("bkFrom"), t2 = document.getElementById("bkTo");
+        box.innerHTML = bookRowsHTML(def, f ? f.value : "", t2 ? t2.value : "");
+      }
+      var fEl = document.getElementById("bkFrom"), tEl = document.getElementById("bkTo");
+      if(fEl) fEl.onchange = repaint;
+      if(tEl) tEl.onchange = repaint;
+      var allBtn = document.getElementById("bkAll");
+      if(allBtn) allBtn.onclick = function(){
+        var t3 = (booksData()||{}).totals || {};
+        document.getElementById("bkFrom").value = dmyToISO(t3.from||"");
+        document.getElementById("bkTo").value = dmyToISO(t3.to||"");
+        repaint();
+      };
+    }, 0);
+    return h;
+  });
+}
+
+function hasRows(a){ return !!(a && a.length); }
+function hasOutstanding(ob){ return !!(ob && typeof ob.total === "number" && ob.total !== 0); }
+function hasBillAgeing(ob){
+  if(!ob || !ob.parties) return false;
+  for(var i=0;i<ob.parties.length;i++){
+    var p = ob.parties[i];
+    if((p.bills && p.bills.length) || p.b31_60 || p.b61_90 || p.b90p) return true;
+  }
+  return false;
+}
+function renderNotConnected(){
+  var h = "";
+  h += '<div class="glass" style="padding:18px 18px 16px">'+
+       '<div style="font-size:1.06rem;font-weight:600;margin-bottom:6px">Not connected yet</div>'+
+       '<div style="font-size:.9rem;line-height:1.6;opacity:.85">This phone has no Tally data. Nothing is shown until it is connected to your own PC. Once connected, the figures come from your Tally and stay on your phone and PC.</div>'+
+       '</div>';
+  h += '<div class="section-h">Connect in 3 steps</div>';
+  h += '<div class="glass" style="padding:14px 16px;font-size:.9rem;line-height:1.75">'+
+       '1. Open <b>Munshiji</b> on the Tally PC and leave it open.<br>'+
+       '2. Keep the phone and the PC on the same WiFi.<br>'+
+       (SERVED ? '3. Type the 4 digit code the PC shows.' : '3. Type the line the PC shows: the address, then the 4 digit code.')+
+       '</div>';
+  h += '<div class="actions"><button class="btn primary" id="ncGo">Connect to my PC</button></div>';
+  h += '<div class="section-h">Already have a data file?</div>';
+  h += '<div class="mod-list">'+mod("&#128229;","Import data file","From the PC, or a backup received on WhatsApp", "", pickFile)+'</div>';
+  setTimeout(function(){ var b=document.getElementById("ncGo"); if(b) b.onclick=openConnect; },0);
+  return h;
+}
+function homeHero(){
+  var t = (D && D.tiles) || {};
+  var h = "";
+  function card(lbl, v, sub){
+    if(typeof v !== "number" || !isFinite(v)) return "";
+    return '<div class="hcard"><div class="lbl">'+esc(lbl)+'</div><div class="amt">'+esc(inr(v))+'</div>'
+      + (sub ? '<div class="sub">'+esc(sub)+'</div>' : '') + '</div>';
+  }
+  // Jo figure Tally ke rows se juda hai wahi bada dikhta hai. Jo nahi aaya,
+  // uske liye card hi nahi banta - khaali 0 nahi.
+  var sales = hasRows(D.sales_monthly) ? sum(D.sales_monthly) : (typeof t.sales_mtd === "number" ? t.sales_mtd : null);
+  var salesSub = hasRows(D.sales_monthly)
+    ? (D.sales_monthly.length + (D.sales_monthly.length === 1 ? " month" : " months") + " in this sync")
+    : (typeof t.sales_mtd === "number" ? "this month" : "");
+  var coll = (D.debtors && typeof D.debtors.total === "number") ? D.debtors.total
+           : (typeof t.receivables === "number" ? t.receivables : null);
+  var c = card("Sales", sales, salesSub) + card("To collect", coll, "from your parties");
+  if(c) h += '<div class="hero">'+c+'</div>';
+  var bits = [];
+  if(hasRows(D.cash_bank)) bits.push('<span>Cash &amp; Bank <b>'+esc(inr(sum(D.cash_bank)))+'</b></span>');
+  else if(typeof t.cash_bank === "number") bits.push('<span>Cash &amp; Bank <b>'+esc(inr(t.cash_bank))+'</b></span>');
+  var prof = (D.pnl && D.pnl_read !== false && typeof D.pnl.net_profit === "number") ? D.pnl.net_profit
+           : (typeof t.profit_mtd === "number" ? t.profit_mtd : null);
+  if(prof !== null) bits.push('<span>Profit <b>'+esc(inr(prof))+'</b></span>');
+  if(hasRows(D.purchases_monthly)) bits.push('<span>Purchases <b>'+esc(inr(sum(D.purchases_monthly)))+'</b></span>');
+  if(bits.length) h += '<div class="hstrip">'+bits.join("")+'</div>';
+  return h;
+}
+function homeRecent(){
+  var rows = (D && D.dash && D.dash.books && D.dash.books.vouchers) || D.recent_vouchers || [];
+  if(!rows.length) return "";
+  var h = '<div class="recent"><div class="rhead"><span class="t">Recent entries</span>'
+    + '<span class="a" id="rAll">All entries &rsaquo;</span></div><div class="glass">';
+  rows.slice(0,5).forEach(function(v,i){
+    var id = "hr_"+i;
+    setTimeout(function(){ var e=document.getElementById(id); if(e) e.onclick=function(){ openBill(v); }; },0);
+    setTimeout(function(){ var a=document.getElementById("rAll"); if(a) a.onclick=openVouchers; },0);
+    h += '<div class="vrow" id="'+id+'"><div class="vl"><div class="vno">'+esc(v.party||v.no||"")+'</div>'
+      + '<div class="vp">'+esc(v.date||"")+' &middot; '+esc(v.type||"")+'</div></div>'
+      + '<div class="va">'+esc(inr(v.amount))+'</div></div>';
+  });
+  return h + '</div></div>';
+}
+function renderHome(){
+  if(!D) return renderNotConnected();
+  var h = "";
+  h += homeHero();
+  h += homeRecent();
+  h += '<div class="section-h">Data</div><div class="mod-list">';
+  if(!CLOUD_ROUTE){
+    if(PC){
+      h += mod("&#128241;", "This PC: " + PC.host,
+        PC_STATE === "ok" ? "Data comes from the PC over WiFi" : "Not reachable now, showing the data saved here",
+        LAST_FETCH ? new Date(LAST_FETCH).toLocaleTimeString() : "", function(){ pullFromPC(true); });
+      h += mod("&#9881;","Change PC","Connect to another PC, or forget this one", "", openConnect);
+    } else {
+      h += mod("&#128241;","Connect to this PC","Same WiFi, no cable, no file", "", openConnect);
+    }
+  }
+  h += mod("&#128269;","Search","Any party, voucher type, number or amount", "", openSearch);
+  if(!CLOUD_ROUTE){
+    h += mod("&#128229;","Import the file from Google Drive","Download hisab-phone.enc.json in the Drive app, then choose it here", "", pickFile);
+    h += mod("&#128229;","Import a backup file","A backup sent on WhatsApp, or a file from the PC", "", pickFile);
+  }
+  h += mod("&#128230;","Backup for WhatsApp","One locked file of your books, to move phone to laptop", "", openBackup);
+  if(REAL){
+    h += CLOUD_ROUTE
+      ? mod("&#128465;","Forget the copy on this phone","Remove the saved data from this phone; the PC keeps its own", "", forgetData)
+      : mod("&#128465;","Forget imported data","Remove the real data from this phone", "", forgetData);
+  }
+  if(REAL && REAL._cloud){
+    h += mod("&#128273;","Forget the password","Ask for it again next time this phone opens", "", cloudForgetPw);
+  }
+  h += "</div>";
+  if(HOSTED){
+    var dstate = (window.MunshiDrive && MunshiDrive.connected()) ? "Drive connected" : "not set up yet";
+    h += '<div class="section-h">This phone and your PC</div><div class="mod-list">' +
+      mod("&#128279;", "Phone and PC", "Key from the PC, and Google Drive for entries", dstate, openHostedConnect) + '</div>';
+  }
+  h += '<div class="section-h">Entries from the phone</div><div class="mod-list">';
+  var pendN = syncPendingCount();
+  var entHint = !PC ? "Send to Tally after review on the PC"
+    : (pendN ? "Waiting for the PC. They go by themselves on your home WiFi."
+             : "Go straight to the PC over your WiFi");
+  h += mod("&#9998;","Phone entries", entHint, pendN? (pendN+" pending") : "", openEntries);
+  h += "</div>";
+  if(booksData()){
+    h += '<div class="section-h">Books</div>' + booksSummaryHTML() + booksListHTML();
+  }
+  // Har module sirf tab dikhta hai jab us file me uska data ho. Jo data nahi
+  // aaya, uske liye khaali 0 nahi dikhate.
+  var reports = "";
+  if(hasRows(D.sales_monthly)) reports += mod("&#128200;","Sales","Month and ledger wise", inr(sum(D.sales_monthly)), openSales);
+  if(hasRows(D.purchases_monthly)) reports += mod("&#128722;","Purchases","Month wise", inr(sum(D.purchases_monthly)), openPurchases);
+  if(hasOutstanding(D.debtors) || hasOutstanding(D.creditors)) reports += mod("&#128176;","Outstanding","Party wise, "+(D.debtors_from||"from Tally's closing balances"), hasOutstanding(D.debtors) ? inr(D.debtors.total) : "", openOutstanding);
+  if(hasOutstanding(D.debtors)) reports += mod("&#128101;","Debtors (to collect)","Party wise, "+(D.debtors_from||"from Tally's closing balances"), inr(D.debtors.total), openDebtors);
+  if(hasOutstanding(D.creditors)) reports += mod("&#128179;","Creditors (to pay)","Party wise, "+(D.creditors_from||"from Tally's closing balances"), inr(D.creditors.total), openCreditors);
+  if(hasRows(D.cash_bank)) reports += mod("&#127974;","Cash & Bank","Account wise balance", inr(sum(D.cash_bank)), openCashBank);
+  if(hasRows(D.expenses)) reports += mod("&#128184;","Expenses","Group wise", inr(sumExpenses()), openExpenses);
+  if(hasRows(D.stock)) reports += mod("&#128230;","Stock","Item wise", inr(sumArr(D.stock,"value")), openStock);
+  if(reports){ h += '<div class="section-h">Reports</div><div class="mod-list">' + reports + '</div>'; }
+
+  var stmts = "";
+  // Jab Tally ne income/expense ya asset/liability ledgers hi nahi bheje, tab
+  // rupee ka figure dikhana jhoot hota hai (0 profit padha jata hai). Aise
+  // case me amount ki jagah khaali, aur wajah shabdon me.
+  if(D.pnl) stmts += mod("&#128202;","Profit & Loss",
+      D.pnl_read === false ? "Tally sent no income or expense ledgers" : "Income and expense from the ledger groups",
+      D.pnl_read === false ? "" : inr(D.pnl.net_profit), openPnL);
+  if(D.balance_sheet){
+    // Aadha balance sheet bhi poora total nahi hota: ek taraf ke ledgers hi na
+    // aaye to rupee ka figure nahi, sirf wajah.
+    var bsBoth = (D.bs_assets_read !== false && D.bs_liab_read !== false);
+    var bsHint = D.balance_sheet_read === false ? "Tally sent no asset or liability ledgers"
+      : (bsBoth ? "What is owned and what is owed"
+                : (D.bs_liab_read === false ? "Tally sent no liability ledgers" : "Tally sent no asset ledgers"));
+    stmts += mod("&#9878;","Balance Sheet", bsHint, bsBoth ? inr(sumArr(D.balance_sheet.assets,"amount")) : "", openBS);
+  }
+  if(hasRows(D.trial_balance)) stmts += mod("&#128209;","Trial Balance","Every ledger, debit and credit", "", openTB);
+  if(hasRows(D.recent_vouchers)) stmts += mod("&#128197;","Recent Vouchers","Last entries", "", openVouchers);
+  if(stmts){ h += '<div class="section-h">Statements</div><div class="mod-list">' + stmts + '</div>'; }
+
+  h += CLOUD_ROUTE
+    ? '<div class="note">Read-only app: it only shows Tally data and never makes an entry or a change in Tally. The data arrives as a locked file from your own Google Drive, put there by your PC, and it is opened here with your password. If the file cannot be reached, the phone shows the copy it saved last. Nothing goes to GitHub.</div>'
+    : (HOSTED
+        ? '<div class="note">Read-only app: it only shows Tally data and never makes an entry or a change in Tally. It opens the last copy your PC put in your own Google Drive, with your password. Entries you make here go back the same way, locked. Nothing goes to GitHub.</div>'
+        : '<div class="note">Read-only app: it only shows Tally data and never makes an entry or a change in Tally. New data comes by itself while the phone and the PC are on the same WiFi. If the PC is not reachable, the phone shows the last data it saved. This route never leaves your WiFi.</div>');
+  return h;
+}
+function tile(cls,lbl,val,sub,fn){
+  var id = "el_"+Math.random().toString(36).slice(2);
+  setTimeout(function(){ var e=document.getElementById(id); if(e)e.onclick=fn; },0);
+  return '<div class="tile glass '+cls+'" id="'+id+'"><div class="lbl">'+esc(lbl)+'</div><div class="val">'+esc(val)+'</div><div class="sub-val">'+esc(sub)+'</div></div>';
+}
+function mod(icon,name,hint,amt,fn){
+  var id = "el_"+Math.random().toString(36).slice(2);
+  setTimeout(function(){ var e=document.getElementById(id); if(e)e.onclick=fn; },0);
+  return '<div class="mod glass" id="'+id+'"><div class="ic">'+icon+'</div><div class="nm">'+esc(name)+'<div class="hint">'+esc(hint)+'</div></div>'+(amt?'<div class="amt">'+esc(amt)+'</div>':"")+'<div class="chev">&#8250;</div></div>';
+}
+// Ek hi jagah se wahi shabd, jab Tally ne report ke ledgers hi nahi bheje.
+function notReadText(what){
+  return "Tally sent no " + what + " ledgers in this sync, so there is no figure to show here. This is not zero: the ledgers were not in what Tally returned. Sync again with the company open in Tally.";
+}
+function sum(arr){ return sumArr(arr,"amount"); }
+function sumArr(arr,k){ var s=0; (arr||[]).forEach(function(x){s+=x[k]||0;}); return s; }
+function sumExpenses(){ var s=0; D.expenses.forEach(function(g){ s+=sumArr(g.ledgers,"amount"); }); return s; }
+
+/* ---------- entries screens ---------- */
+var TYPE_NAMES = {receipt:"Receipt", payment:"Payment", sales:"Sales"};
+function openEntries(){
+  push("Phone se Tally entries", function(){
+    var pending = syncPendingCount();
+    var h = "";
+    if(syncRoute()){
+      var line = "";
+      var byDrive = (syncRoute() === "drive");
+      var where = byDrive ? "your own Google Drive, locked, and your PC picks it up from there" : "the PC by themselves over your WiFi";
+      if(!pending){ line = "Entries made here go to " + where + ". Nothing to send, nothing to copy. The PC shows each one in your own words and you enter it into Tally there."; }
+      else if(PC_STATE === "ok" || byDrive){ line = pending + (pending===1?" entry is":" entries are") + " going to the PC now."; }
+      else { line = pending + (pending===1?" entry is":" entries are") + " waiting here. They go by themselves the moment this phone is on your home WiFi. Nothing to send, nothing to copy."; }
+      if(SYNC_STATE === "offline" && SYNC_MSG){ line += " (The PC did not take them just now: " + SYNC_MSG + ")"; }
+      h += '<div class="glass" style="padding:14px 16px"><div style="font-size:.9rem;line-height:1.6">' + esc(line) + '</div></div>';
+      h += '<div class="actions"><button class="btn primary" id="newEntBtn">+ New entry</button>' +
+           (pending? '<button class="btn" id="sendNowBtn">Send to PC now</button>' : '') + '</div>';
+    } else {
+      h += '<div class="glass" style="padding:14px 16px">';
+      h += '<div style="font-size:.9rem;line-height:1.6">Entries made here do not go into Tally directly. Export them and take the file to the Tally PC; there the connector shows every entry first and writes to Tally only after your YES.</div>';
+      h += '</div>';
+      h += '<div class="actions"><button class="btn primary" id="newEntBtn">+ New entry</button></div>';
+    }
+    if(QUEUE.length){
+      h += '<div class="section-h">Entries ('+QUEUE.length+')</div><div class="glass">';
+      var list = QUEUE.slice().reverse();
+      list.forEach(function(e){
+        var idx = QUEUE.indexOf(e);
+        var doneRow = e.exported || e.sent;
+        var pill = e.sent ? "Reached the PC" : (e.exported ? "sent" : "");
+        h += '<div class="ent-row'+(doneRow?' ent-done':'')+'">'+
+          '<span class="vch-type">'+esc(TYPE_NAMES[e.type]||e.type)+'</span>'+
+          '<div class="inf"><div class="p">'+esc(e.party)+'</div><div class="n">'+esc(e.date)+(e.narration? ' | '+esc(e.narration):'')+'</div></div>'+
+          '<div class="a">'+esc(inr(e.amount))+'</div>'+
+          (doneRow? '<span class="status-pill sent">'+esc(pill)+'</span>' : '<button class="del" data-i="'+idx+'">&#10005;</button>')+
+          '</div>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="empty">No entries yet. Tap New entry above.</div>';
+    }
+    if(pending>0){
+      h += '<div class="section-h">'+(PC? 'Take it by file instead (if the PC is far away)' : 'Export for Tally')+' ('+pending+' pending)</div>';
+      h += '<div class="glass" style="padding:12px 16px">';
+      h += '<label class="f">Password (you will need it on the PC too):</label><input class="input" type="password" id="pw1" placeholder="at least 4 characters">';
+      h += '<label class="f">Password again:</label><input class="input" type="password" id="pw2" placeholder="same password">';
+      h += '<div class="actions" style="margin-top:4px"><button class="btn primary" id="expBtn">&#128274; Export (encrypted file)</button></div>';
+      h += '<div class="note">The file will be ENCRYPTED: nobody can open it without the password. Take it to the Tally PC (cable or a private Drive) and use menu 3 in Munshiji-Connector there. Never put this file on GitHub.</div>';
+      h += '</div>';
+    }
+    return h;
+  });
+  var nb = document.getElementById("newEntBtn");
+  if(nb) nb.onclick = openNewEntry;
+  var sn = document.getElementById("sendNowBtn");
+  if(sn) sn.onclick = function(){
+    sn.disabled = true; sn.textContent = "Sending...";
+    ensureSyncReady().then(function(){ return pushQueue({redraw:false}); }).then(function(r){
+      if(r.sent){ stack.pop(); openEntries(); return; }
+      sn.disabled = false; sn.textContent = "Send to PC now";
+      var m = document.getElementById("sendMsg");
+      if(!m){
+        m = document.createElement("div");
+        m.id = "sendMsg"; m.className = "note"; m.style.margin = "10px 0 0";
+        sn.parentNode.appendChild(m);
+      }
+      m.textContent = PC_STATE === "ok"
+        ? ("The PC did not take it: " + (r.error || "no answer") + ". It stays here and will try again.")
+        : "The PC is not reachable right now. It stays here and goes by itself on your home WiFi.";
+    });
+  };
+  view.querySelectorAll("button.del").forEach(function(b){
+    b.onclick = function(){
+      var i = parseInt(b.getAttribute("data-i"),10);
+      if(confirm("Remove this entry?")){ QUEUE.splice(i,1); saveQueue(); draw(); }
+    };
+  });
+  var eb = document.getElementById("expBtn");
+  if(eb) eb.onclick = exportQueue;
+}
+function openNewEntry(){
+  push("New entry", function(){
+    var today = new Date().toISOString().slice(0,10);
+    var h = '<div class="glass" style="padding:14px 16px">';
+    h += '<label class="f">Type</label><select class="input" id="eType">'+
+      '<option value="receipt">Receipt (money in)</option>'+
+      '<option value="payment">Payment (money out)</option>'+
+      '<option value="sales">Sales</option></select>';
+    h += '<label class="f">Date</label><input class="input" type="date" id="eDate" value="'+today+'">';
+    h += '<label class="f">Party name (same as the Tally ledger)</label><input class="input" id="eParty" placeholder="e.g. Agarwal Brothers">';
+    h += '<label class="f">Amount (Rs)</label><input class="input" type="number" id="eAmt" min="0" step="any" placeholder="0">';
+    h += '<label class="f">Narration (optional)</label><input class="input" id="eNar" placeholder="e.g. collection against credit">';
+    h += '<div class="actions"><button class="btn primary" id="saveEnt">Save</button></div>';
+    h += '<div class="note">'+(syncRoute()? "This entry goes to the PC by itself. It stays on this phone until the PC takes it, and Tally gets it only when you enter it there." : "An entry stays on this phone until you export it. It goes into Tally only when you confirm it on the PC.")+'</div>';
+    h += '</div>';
+    return h;
+  });
+  document.getElementById("saveEnt").onclick = function(){
+    var type = document.getElementById("eType").value;
+    var date = document.getElementById("eDate").value;
+    var party = document.getElementById("eParty").value.trim();
+    var amt = parseFloat(document.getElementById("eAmt").value);
+    var nar = document.getElementById("eNar").value.trim();
+    if(!party){ alert("Type the party name."); return; }
+    if(!(amt>0)){ alert("Type a correct amount."); return; }
+    if(!date){ alert("Choose a date."); return; }
+    QUEUE.push({id:"e"+Date.now().toString(36), type:type, date:date, party:party, amount:amt, narration:nar,
+      to_ledger:"", exported:false, sent:false, sync_id:newSyncId(), typed_at:new Date().toISOString()});
+    saveQueue();
+    pop();
+    setTimeout(function(){ syncAfterPull(); }, 100);
+  };
+}
+function exportQueue(){
+  var pending = QUEUE.filter(function(e){return !e.exported;});
+  if(!pending.length){ alert("No pending entries."); return; }
+  var p1 = document.getElementById("pw1").value, p2 = document.getElementById("pw2").value;
+  if(p1.length<4){ alert("Password kam se kam 4 akshar ka rakho."); return; }
+  if(p1!==p2){ alert("The two passwords do not match."); return; }
+  var btn = document.getElementById("expBtn");
+  btn.disabled = true; btn.textContent = "Making the file...";
+  var bid = "B-"+Date.now().toString(36).toUpperCase();
+  var now = new Date();
+  var batch = {batch_id:bid, created_at: now.toISOString().slice(0,16).replace("T"," "), entries: pending};
+  hisabEncrypt(JSON.stringify(batch), p1).then(function(text){
+    var blob = new Blob([text], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hisab-entries-"+bid+".enc.json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    pending.forEach(function(e){ e.exported = true; });
+    saveQueue();
+    draw();
+    alert("Encrypted file downloaded: hisab-entries-"+bid+".enc.json\n\nIse Tally PC me le jao aur Munshiji-Connector ka menu 3 chalao. Password yaad rakhna.");
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = "Export (encrypted file)";
+    alert("Export failed: " + (err.message||err));
+  });
+}
+
+/* ---------- SALES / PURCHASES ---------- */
+function barsHTML(arr, label){
+  var max = 1; arr.forEach(function(r){ if(r.amount>max)max=r.amount; });
+  var h = '<div class="glass bar-wrap">';
+  arr.forEach(function(r){
+    var w = Math.max(3, Math.round(r.amount/max*100));
+    h += '<div class="bar-row"><div class="bm">'+esc(r.month)+'</div><div class="bb"><div class="bf" style="width:'+w+'%"></div></div><div class="bv">'+esc(inr(r.amount))+'</div></div>';
+  });
+  h += "</div>";
+  return h;
+}
+function openSales(){
+  push("Sales", function(){
+    var h = "";
+    var months = hasRows(D.sales_monthly), ledg = hasRows(D.sales_by_ledger);
+    if(!months && !ledg){
+      // Jo Tally ne bheja hi nahi, uska 0 nahi: wajah shabdon me.
+      h = '<div class="note">'+esc(notReadText("sales"))+'</div>';
+      return h;
+    }
+    if(months) h += barsHTML(D.sales_monthly,"Sales");
+    if(ledg){
+      h += '<div class="section-h">Ledger wise (saal bhar)</div><div class="glass tbl-card"><table><tr><th>Ledger</th><th class="num">Amount</th></tr>';
+      D.sales_by_ledger.forEach(function(r){ h += "<tr><td>"+esc(r.name)+"</td><td class='num'>"+esc(inr(r.amount))+"</td></tr>"; });
+      h += "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(sumArr(D.sales_by_ledger,"amount")))+"</td></tr></table></div>";
+    }
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"sales.csv", rows:[["Month","Amount"]].concat((D.sales_monthly||[]).map(function(r){return [r.month,r.amount];}))});
+  bindCSV();
+}
+function openPurchases(){
+  push("Purchases", function(){
+    if(!hasRows(D.purchases_monthly)) return '<div class="note">'+esc(notReadText("purchase"))+'</div>';
+    var h = barsHTML(D.purchases_monthly,"Purchases");
+    h += '<div class="note">Total purchases for the year: '+esc(inr(sum(D.purchases_monthly)))+'</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"purchases.csv", rows:[["Month","Amount"]].concat((D.purchases_monthly||[]).map(function(r){return [r.month,r.amount];}))});
+  bindCSV();
+}
+
+/* ---------- AGEING (Debtors / Creditors) ---------- */
+function ageSeg(a){
+  var t = a.b0_30+a.b31_60+a.b61_90+a.b90p || 1;
+  return '<div class="agebar">'+
+    '<div style="width:'+(a.b0_30/t*100)+'%;background:#34d399"></div>'+
+    '<div style="width:'+(a.b31_60/t*100)+'%;background:#fbbf24"></div>'+
+    '<div style="width:'+(a.b61_90/t*100)+'%;background:#fb923c"></div>'+
+    '<div style="width:'+(a.b90p/t*100)+'%;background:#f87171"></div></div>';
+}
+function openAgeing(kind){
+  var isD = kind==="debtors";
+  var ob = isD? D.debtors : D.creditors;
+  var ttl = isD? "Debtors (Lena hai)" : "Creditors (Dena hai)";
+  push(ttl, function(){
+    var aged = hasBillAgeing(ob);
+    var h = '<div class="glass" style="padding:14px 16px">';
+    h += '<div class="kv" style="border:none;padding:2px 0 10px"><span>Total '+(isD?"to collect":"to pay")+'</span><span class="v">'+esc(inr(ob.total))+'</span></div>';
+    if(aged){
+      h += ageSeg(ob.ageing);
+      h += '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--muted)">'+
+        '<span>&#9632; 0-30 days</span><span style="color:#fbbf24">&#9632; 31-60</span><span style="color:#fb923c">&#9632; 61-90</span><span style="color:#f87171">&#9632; 90+</span></div>';
+    } else {
+      h += '<div class="sub">This file has party balances only. Ageing needs bill-wise data from Tally, which this sync does not pull.</div>';
+    }
+    h += "</div>";
+    h += '<div class="section-h">Party wise</div><div class="glass tbl-card"><table>';
+    h += aged ? "<tr><th>Party</th><th class='num'>Total</th><th class='num'>90+ days</th></tr>"
+              : "<tr><th>Party</th><th class='num'>Total</th></tr>";
+    ob.parties.forEach(function(p,i){
+      if(aged){
+        h += "<tr class='tap' data-i='"+i+"'><td>"+esc(p.name)+"</td><td class='num'>"+esc(inr(p.total))+"</td><td class='num "+(p.b90p>0?"bad":"")+"'>"+(p.b90p>0?esc(inr(p.b90p)):"-")+"</td></tr>";
+      } else {
+        h += "<tr class='tap' data-i='"+i+"'><td>"+esc(p.name)+"</td><td class='num'>"+esc(inr(p.total))+"</td></tr>";
+      }
+    });
+    h += aged ? "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(ob.total))+"</td><td class='num'>"+esc(inr(ob.ageing.b90p))+"</td></tr></table></div>"
+              : "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(ob.total))+"</td></tr></table></div>";
+    h += aged ? '<div class="note">Tap a party to see its ageing and bills.</div>'
+              : '<div class="note">Tap a party to see its balance.</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:kind+".csv", rows:[["Party","Total","0-30","31-60","61-90","90+"]].concat(ob.parties.map(function(p){return [p.name,p.total,p.b0_30,p.b31_60,p.b61_90,p.b90p];}))});
+  view.querySelectorAll("tr.tap").forEach(function(tr){
+    tr.onclick = function(){ openParty(kind, parseInt(tr.getAttribute("data-i"),10)); };
+  });
+  bindCSV();
+}
+function openParty(kind,i){
+  var isD = kind==="debtors";
+  var p = (isD? D.debtors : D.creditors).parties[i];
+  push(p.name, function(){
+    var aged = hasBillAgeing({parties:[p]});
+    var h = '<div class="glass" style="padding:14px 16px">';
+    h += '<div class="kv" style="border:none;padding:2px 0 10px"><span>Total '+(isD?"to collect":"to pay")+'</span><span class="v">'+esc(inr(p.total))+'</span></div>';
+    if(aged){
+      h += ageSeg(p);
+      h += '<div class="kv"><span>0-30 days</span><span class="v">'+esc(inr(p.b0_30))+'</span></div>';
+      h += '<div class="kv"><span>31-60 days</span><span class="v">'+esc(inr(p.b31_60))+'</span></div>';
+      h += '<div class="kv"><span>61-90 days</span><span class="v">'+esc(inr(p.b61_90))+'</span></div>';
+      h += '<div class="kv"><span>90+ days</span><span class="v '+(p.b90p>0?"bad":"")+'">'+esc(inr(p.b90p))+'</span></div>';
+    } else {
+      h += '<div class="sub">Balance only. Ageing needs bill-wise data, which this sync does not pull.</div>';
+    }
+    h += "</div>";
+    if(p.bills && p.bills.length){
+      h += '<div class="section-h">Bill wise</div><div class="glass tbl-card"><table>';
+      h += "<tr><th>Bill</th><th>Date</th><th class='num'>Amount</th><th class='num'>Din</th></tr>";
+      p.bills.forEach(function(b){
+        h += "<tr><td>"+esc(b.bill)+"</td><td>"+esc(b.date)+"</td><td class='num'>"+esc(inr(b.amount))+"</td><td class='num "+(b.due>90?"bad":b.due>60?"":"")+"'>"+b.due+"</td></tr>";
+      });
+      h += "</table></div>";
+    }
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"party.csv", rows:[["Bill","Date","Amount","Days"]].concat((p.bills||[]).map(function(b){return [b.bill,b.date,b.amount,b.due];}))});
+  bindCSV();
+}
+/* ---------- OUTSTANDING: lena aur dena, ek screen par ---------- */
+/* Har row ek ledger hai: naam, Tally ka closing balance, aur Dr ya Cr.
+   Kabhi voucher jod kar balance nahi banaya jaata. Ageing sirf tab jab
+   Tally ne bill-wise detail di ho; warna ek line me wajah. */
+function openOutstanding(){
+  // Ye rows CSV ke liye bhi chahiye, isliye push ke bahar.
+  var recv = ((D.debtors||{}).parties||[]).slice().sort(function(a,b){ return b.total-a.total; });
+  var pay  = ((D.creditors||{}).parties||[]).slice().sort(function(a,b){ return b.total-a.total; });
+  var recvTotal = (D.debtors||{}).total||0, payTotal = (D.creditors||{}).total||0;
+  push("Outstanding", function(){
+    var h = "";
+
+    h += '<div class="section-h">They owe you (to collect)</div>';
+    if(!recv.length){
+      h += '<div class="glass"><div class="blank">Tally sent no ledger with a debit balance in Sundry Debtors, so there is nothing to collect here.</div></div>';
+    }else{
+      h += '<div class="glass tbl-card"><table><tr><th>Party</th><th class="num">Amount</th><th>Dr / Cr</th></tr>';
+      recv.forEach(function(p){
+        h += "<tr><td>"+esc(p.name)+"</td><td class='num'>"+esc(inr(p.total))+"</td><td>Dr</td></tr>";
+      });
+      h += "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(recvTotal))+"</td><td></td></tr></table></div>";
+    }
+
+    h += '<div class="section-h">You owe them (to pay)</div>';
+    if(!pay.length){
+      h += '<div class="glass"><div class="blank">Tally sent no ledger with a credit balance in Sundry Creditors, so there is nothing to pay here.</div></div>';
+    }else{
+      h += '<div class="glass tbl-card"><table><tr><th>Party</th><th class="num">Amount</th><th>Dr / Cr</th></tr>';
+      pay.forEach(function(p){
+        h += "<tr><td>"+esc(p.name)+"</td><td class='num'>"+esc(inr(p.total))+"</td><td>Cr</td></tr>";
+      });
+      h += "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(payTotal))+"</td><td></td></tr></table></div>";
+    }
+
+    h += '<div class="section-h">Ageing</div>';
+    if(D.billwise === true){
+      h += '<div class="glass"><div class="kv"><span>Ageing from bill-wise detail</span><span class="v">available</span></div></div>';
+    }else{
+      h += '<div class="glass"><div class="blank">Ageing needs bill-by-bill detail from Tally. This sync has party balances only, so no 0-15 / 16-30 / 31-45 table is shown rather than a made-up one.</div></div>';
+    }
+
+    h += '<div class="note">Every figure here is a ledger closing balance read from Tally, sorted by size. Nothing on this screen is added up from vouchers.</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"outstanding.csv", rows:[["Side","Party","Amount","Dr/Cr"]]
+      .concat(recv.map(function(p){return ["To collect",p.name,p.total,"Dr"];}))
+      .concat(pay.map(function(p){return ["To pay",p.name,p.total,"Cr"];}))});
+  bindCSV();
+}
+function openDebtors(){ openAgeing("debtors"); }
+function openCreditors(){ openAgeing("creditors"); }
+
+/* ---------- CASH & BANK ---------- */
+function openCashBank(){
+  push("Cash & Bank", function(){
+    var h = '<div class="glass tbl-card"><table><tr><th>Khata</th><th class="num">Balance</th></tr>';
+    D.cash_bank.forEach(function(a){
+      h += "<tr><td>"+esc(a.name)+"</td><td class='num "+(a.amount<0?"bad":"")+"'>"+esc(inr(a.amount))+"</td></tr>";
+    });
+    h += "<tr class='tot-row'><td>Total</td><td class='num'>"+esc(inr(sum(D.cash_bank)))+"</td></tr></table></div>";
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"cash-bank.csv", rows:[["Account","Balance"]].concat(D.cash_bank.map(function(a){return [a.name,a.amount];}))});
+  bindCSV();
+}
+
+/* ---------- EXPENSES ---------- */
+function openExpenses(){
+  push("Expenses", function(){
+    var h = "";
+    D.expenses.forEach(function(g){
+      h += '<div class="section-h">'+esc(g.group)+'</div><div class="glass tbl-card"><table><tr><th>Ledger</th><th class="num">Amount</th></tr>';
+      g.ledgers.forEach(function(l){ h += "<tr><td>"+esc(l.name)+"</td><td class='num'>"+esc(inr(l.amount))+"</td></tr>"; });
+      h += "<tr class='tot-row'><td>Subtotal</td><td class='num'>"+esc(inr(sumArr(g.ledgers,"amount")))+"</td></tr></table></div>";
+    });
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"expenses.csv", rows:[["Group","Ledger","Amount"]].concat(D.expenses.reduce(function(a,g){ g.ledgers.forEach(function(l){a.push([g.group,l.name,l.amount]);}); return a; },[]))});
+  bindCSV();
+}
+
+/* ---------- STOCK ---------- */
+function openStock(){
+  push("Stock", function(){
+    var h = '<div class="glass tbl-card"><table><tr><th>Item</th><th>Qty</th><th class="num">Rate</th><th class="num">Value</th></tr>';
+    D.stock.forEach(function(s){
+      h += "<tr><td>"+esc(s.item)+"</td><td>"+esc(s.qty)+"</td><td class='num'>"+esc(inr(s.rate))+"</td><td class='num'>"+esc(inr(s.value))+"</td></tr>";
+    });
+    h += "<tr class='tot-row'><td>Total</td><td></td><td></td><td class='num'>"+esc(inr(sumArr(D.stock,"value")))+"</td></tr></table></div>";
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"stock.csv", rows:[["Item","Qty","Rate","Value"]].concat(D.stock.map(function(s){return [s.item,s.qty,s.rate,s.value];}))});
+  bindCSV();
+}
+
+/* ---------- P&L, BS, TB, VOUCHERS ---------- */
+function openPnL(){
+  push("Profit & Loss", function(){
+    var p = D.pnl;
+    if(D.pnl_read === false) return '<div class="glass"><div class="blank">'+esc(notReadText("income or expense"))+'</div></div>';
+    var h = '<div class="section-h">Income (Aamdani)</div><div class="glass">';
+    p.income.forEach(function(l){ h += '<div class="kv"><span>'+esc(l.name)+'</span><span class="v">'+esc(inr(l.amount))+'</span></div>'; });
+    h += "</div>";
+    h += '<div class="section-h">Expenses (Kharcha)</div><div class="glass">';
+    p.expense.forEach(function(l){ h += '<div class="kv"><span>'+esc(l.name)+'</span><span class="v">'+esc(inr(l.amount))+'</span></div>'; });
+    h += "</div>";
+    h += '<div class="section-h">Nateeja</div><div class="glass">';
+    h += '<div class="kv"><span>Gross Profit</span><span class="v good">'+esc(inr(p.gross_profit))+'</span></div>';
+    h += '<div class="kv"><span>Net Profit</span><span class="v good">'+esc(inr(p.net_profit))+'</span></div>';
+    h += "</div>";
+    h += '<div class="note">Sales, purchase and expense ledgers ke closing balance se, Tally ke group ke hisaab se.</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"profit-loss.csv", rows:[["Type","Ledger","Amount"]]
+      .concat(D.pnl.income.map(function(l){return ["Income",l.name,l.amount];}))
+      .concat(D.pnl.expense.map(function(l){return ["Expense",l.name,l.amount];}))
+      .concat([["Result","Gross Profit",D.pnl.gross_profit],["Result","Net Profit",D.pnl.net_profit]])});
+  bindCSV();
+}
+function openBS(){
+  push("Balance Sheet", function(){
+    var b = D.balance_sheet;
+    if(D.balance_sheet_read === false) return '<div class="glass"><div class="blank">'+esc(notReadText("asset or liability"))+'</div></div>';
+    var tl = sumArr(b.liabilities,"amount"), ta = sumArr(b.assets,"amount");
+    var h = '<div class="section-h">Liabilities (Dena / Sources)</div><div class="glass">';
+    if(D.bs_liab_read === false){
+      h += '<div class="blank">'+esc(notReadText("liability"))+'</div>';
+    }else{
+      b.liabilities.forEach(function(l){ h += '<div class="kv"><span>'+esc(l.name)+'</span><span class="v">'+esc(inr(l.amount))+'</span></div>'; });
+      h += '<div class="kv" style="border-top:1px solid var(--card-brd)"><span><b>Total</b></span><span class="v">'+esc(inr(tl))+'</span></div>';
+    }
+    h += '</div>';
+    h += '<div class="section-h">Assets (Jitna hai)</div><div class="glass">';
+    if(D.bs_assets_read === false){
+      h += '<div class="blank">'+esc(notReadText("asset"))+'</div>';
+    }else{
+      b.assets.forEach(function(l){ h += '<div class="kv"><span>'+esc(l.name)+'</span><span class="v">'+esc(inr(l.amount))+'</span></div>'; });
+      h += '<div class="kv" style="border-top:1px solid var(--card-brd)"><span><b>Total</b></span><span class="v">'+esc(inr(ta))+'</span></div>';
+    }
+    h += '</div>';
+    h += '<div class="note">Tally ke ledger closing balances, group wise jode gaye, sabse bade 15 khaate. Ye Tally ki apni Balance Sheet report nahi hai, isliye dono taraf ka total barabar hona zaroori nahi.</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"balance-sheet.csv", rows:[["Side","Head","Amount"]]
+      .concat(D.balance_sheet.liabilities.map(function(l){return ["Liabilities",l.name,l.amount];}))
+      .concat(D.balance_sheet.assets.map(function(l){return ["Assets",l.name,l.amount];}))});
+  bindCSV();
+}
+function openTB(){
+  push("Trial Balance", function(){
+    var tdr=0,tcr=0;
+    var h = '<div class="glass tbl-card"><table><tr><th>Ledger</th><th>Group</th><th class="num">Debit</th><th class="num">Credit</th></tr>';
+    D.trial_balance.forEach(function(l){
+      tdr+=l.dr; tcr+=l.cr;
+      h += "<tr><td>"+esc(l.name)+"</td><td style='color:var(--muted);font-size:.78rem'>"+esc(l.group)+"</td><td class='num'>"+(l.dr?esc(inr(l.dr)):"")+"</td><td class='num'>"+(l.cr?esc(inr(l.cr)):"")+"</td></tr>";
+    });
+    h += "<tr class='tot-row'><td>Total</td><td></td><td class='num'>"+esc(inr(tdr))+"</td><td class='num'>"+esc(inr(tcr))+"</td></tr></table></div>";
+    h += '<div class="note">The sample data does not carry every ledger, so the two totals will not match. Real Tally data brings the full trial balance and they should agree.</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"trial-balance.csv", rows:[["Ledger","Group","Debit","Credit"]].concat(D.trial_balance.map(function(l){return [l.name,l.group,l.dr,l.cr];}))});
+  bindCSV();
+}
+/* ---------- search: phone ke paas jo data hai, usi par, turant ---------- */
+var BUCKET_WORDS = {sales:"sales money in", bank_receipt:"receipt bank receipt money in",
+  purchase:"purchase money out", payment:"payment money out", other:"other neither in nor out"};
+function phoneSearch(term){
+  var b = booksData();
+  if(!b) return [];
+  var q = (term||"").toLowerCase().trim();
+  if(!q) return [];
+  var qNum = q.replace(/[,\s]/g, "");
+  var digits = /^[0-9.]+$/.test(qNum);
+  return (b.vouchers||[]).filter(function(v){
+    var hay = [v.date, v.ymd, v.type, v.no, v.party, String(v.amount),
+      inrPlainPhone(v.amount), BUCKET_WORDS[v.bucket]||""].join(" ").toLowerCase();
+    if(hay.indexOf(q) !== -1) return true;
+    if(digits && inrPlainPhone(v.amount).replace(".", "").indexOf(qNum.replace(".", "")) !== -1) return true;
+    return false;
+  });
+}
+function inrPlainPhone(n){
+  var f = Number(n)||0;
+  return f.toFixed(2);
+}
+function openSearch(){
+  push("Search", function(){
+    var b = booksData();
+    if(!b) return '<div class="empty">This data file has no vouchers yet. Run a sync on the PC.</div>';
+    var h = '<div class="glass" style="padding:12px">';
+    h += '<input class="input" id="sqBox" placeholder="Party, type, number or amount" style="width:100%" autocomplete="off">';
+    h += '<div class="sub" id="sqMeta" style="margin-top:8px">Type to search. Works on the data already on this phone.</div>';
+    h += '</div><div id="sqBox2" style="margin-top:10px"></div>';
+    setTimeout(function(){
+      var box = document.getElementById("sqBox"), meta = document.getElementById("sqMeta"), out = document.getElementById("sqBox2");
+      function paint(){
+        var term = box.value || "";
+        if(!term.trim()){ meta.textContent = "Type to search. Works on the data already on this phone."; out.innerHTML = ""; return; }
+        var rows = phoneSearch(term), total = 0;
+        rows.forEach(function(r){ total += Number(r.amount)||0; });
+        meta.textContent = rows.length
+          ? (rows.length + (rows.length===1 ? " voucher" : " vouchers") + " · " + inr(total))
+          : "Nothing in this period matches that.";
+        if(!rows.length){ out.innerHTML = ""; return; }
+        var html = '<div class="glass tbl-card"><table><tr><th>Date</th><th>Type</th><th>Party</th><th class="num">Amount</th></tr>';
+        rows.slice(0, 200).forEach(function(v){
+          html += "<tr><td>"+esc(v.date)+"</td><td><span class='vch-type'>"+esc(v.type)+"</span></td><td>"+esc(v.party||"-")+"</td><td class='num'>"+esc(inr(v.amount))+"</td></tr>";
+        });
+        html += "</table></div>";
+        if(rows.length > 200) html += '<div class="sub" style="margin-top:8px">Showing the first 200 of ' + rows.length + '. Type more to narrow it.</div>';
+        out.innerHTML = html;
+      }
+      box.addEventListener("input", paint);
+      box.focus();
+    }, 0);
+    return h;
+  });
+}
+
+function openBill(v){
+  push(v.type + " " + v.no, function(){
+    var h = '<div class="glass billhero">'
+      + '<div class="ty">'+esc(v.type)+'</div>'
+      + '<div class="amt">'+esc(inr(v.amount))+'</div>'
+      + '<div class="no">'+esc(v.no)+' &middot; '+esc(v.date)+'</div>'
+      + '</div>';
+    h += '<div class="glass" style="margin-top:12px">';
+    h += '<div class="kv"><span>Party</span><b>'+esc(v.party||"-")+'</b></div>';
+    h += '<div class="kv"><span>Voucher type</span><b>'+esc(v.type||"-")+'</b></div>';
+    h += '<div class="kv"><span>Number</span><b>'+esc(v.no||"-")+'</b></div>';
+    h += '<div class="kv"><span>Date</span><b>'+esc(v.date||"-")+'</b></div>';
+    h += '<div class="kv"><span>Amount</span><b>'+esc(inr(v.amount))+'</b></div>';
+    h += '</div>';
+    h += '<div class="billnote">This is the voucher as it reached the phone: its head only. The item lines, tax split and the printed bill stay on the PC - open Munshiji there for the full bill. Nothing on this screen can change the voucher.</div>';
+    return h;
+  });
+}
+function openVouchers(){
+  push("Recent Vouchers", function(){
+    var h = '<div class="glass">';
+    (D.recent_vouchers||[]).forEach(function(v,i){
+      var id = "vr_"+i;
+      setTimeout(function(){ var e=document.getElementById(id); if(e) e.onclick=function(){ openBill(v); }; },0);
+      h += '<div class="vrow" id="'+id+'">'
+        + '<div class="vl"><div class="vno">'+esc(v.no||"")+'</div>'
+        + '<div class="vp">'+esc(v.date||"")+' &middot; '+esc(v.party||"")+'</div></div>'
+        + '<div class="va">'+esc(inr(v.amount))+'</div>'
+        + '</div>';
+    });
+    h += '</div>';
+    h += csvBtnHTML();
+    return h;
+  }, {filename:"vouchers.csv", rows:[["Type","No","Date","Party","Amount"]].concat(D.recent_vouchers.map(function(v){return [v.type,v.no,v.date,v.party,v.amount];}))});
+  bindCSV();
+}
+
+/* ---------- boot ---------- */
+{
+  draw();
+  var hash = (location.hash||"").replace("#","");
+  var deep = {sales:openSales, purchases:openPurchases, outstanding:openOutstanding, backup:openBackup, debtors:openDebtors, creditors:openCreditors,
+    cashbank:openCashBank, expenses:openExpenses, stock:openStock, pnl:openPnL, bs:openBS,
+    tb:openTB, vouchers:openVouchers, entries:openEntries};
+  /* Do raaste: PC (WiFi) aur cloud (locked file). Pehle dekho ki yeh page PC
+     hi se aaya hai; nahi to cloud. */
+  var qm = (location.search||"").match(/[?&]c=(\d{4})\b/);
+  if(SERVED && qm){ savePC({host: SERVED_HOST, port: SERVED_PORT, code: qm[1]}); }
+  fetchJSON("/api/phone/ping", 1200).then(function(j){
+    if(j && j.app === "hisab"){
+      /* Yeh page PC se hi aaya hai. */
+      if(PC && PC.code){
+        if(PC.host !== SERVED_HOST || PC.port !== SERVED_PORT){ PC.host = SERVED_HOST; PC.port = SERVED_PORT; savePC(PC); }
+        pullFromPC(true).then(function(){ applyHash(); });
+      } else { openConnect(); }
+      return;
+    }
+    throw new Error("not the PC");
+  }).catch(function(){
+    /* PC nahi hai. Website se khula page: key/Drive ka setup, phir data. */
+    if(HOSTED){
+      if(!hasSyncKey()) openHostedConnect();
+      else cloudBoot();
+      applyHash();
+      return;
+    }
+    cloudBoot();
+    applyHash();
+  });
+  setInterval(function(){
+    if(document.visibilityState !== "visible") return;
+    if(PC && PC_STATE === "ok"){ pullFromPC(true); return; }
+    if(CLOUD_STATE === "ok" || CLOUD_STATE === "offline"){
+      var pw = "";
+      try{ pw = localStorage.getItem("hisab_cloud_pw") || ""; }catch(e){}
+      if(pw) cloudLoad(pw, false);
+    }
+  }, 60000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState !== "visible") return;
+    if(PC && PC_STATE === "ok"){ pullFromPC(true); return; }
+    var pw2 = "";
+    try{ pw2 = localStorage.getItem("hisab_cloud_pw") || ""; }catch(e){}
+    if(pw2 && (CLOUD_STATE === "ok" || CLOUD_STATE === "offline")) cloudLoad(pw2, false);
+  });
+  function applyHash(){
+    if(!D) return;
+    var h2 = (location.hash||"").replace("#","");
+    if(!h2) return;
+    var deepBooks = {book_day:"day", book_sales:"sales", book_purch:"purch", book_bank:"bank",
+      book_party:"party", book_types:"types"};
+    if(deepBooks[h2]){ try{ openBook(deepBooks[h2]); }catch(e){ document.title = "ERR " + e; } return; }
+    if(deep[h2]){ try{ deep[h2](); }catch(e){} return; }
+    if(h2==="party"){ try{ openDebtors(); openParty("debtors",0); }catch(e){} return; }
+    if(h2.indexOf("search")===0){ try{ openSearch(); }catch(e){} }
+  }
+}
+if("serviceWorker" in navigator){
+  try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+}
+})();
+</script>
+</body>
+</html>
